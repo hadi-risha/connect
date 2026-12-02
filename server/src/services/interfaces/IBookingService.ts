@@ -1,4 +1,5 @@
 import type { PaymentEvent } from '../../integrations/payment.service';
+import type { BlockPreview, BulkCancelResult } from '../../interfaces/admin.interface';
 import type { AuthUser } from '../../interfaces/auth.interface';
 import type {
   BookingView,
@@ -49,4 +50,14 @@ export interface IBookingService {
   handlePaymentEvent(event: PaymentEvent): Promise<void>;
   expireStaleHolds(): Promise<number>;
   completeFinished(): Promise<number>;
+
+  // admin: blocking a user
+  /** What blocking this person would cancel and refund. Changes nothing. */
+  previewCancelAllForUser(userId: string): Promise<BlockPreview>;
+  /** Cancels everything upcoming for this person (either side), refunding in full. */
+  cancelAllUpcomingForUser(
+    adminId: string,
+    userId: string,
+    reason: string
+  ): Promise<BulkCancelResult>;
 }

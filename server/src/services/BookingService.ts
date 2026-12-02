@@ -21,6 +21,7 @@ import type {
   IBooking,
   StudentOverview,
 } from '../interfaces/booking.interface';
+import type { BlockPreview, BulkCancelResult } from '../interfaces/admin.interface';
 import type { CallWindow } from '../interfaces/call.interface';
 import type { PaginatedResult } from '../interfaces/pagination.interface';
 import { makeRoomKey } from '../utils/callRoom';
@@ -248,6 +249,54 @@ export class BookingService implements IBookingService {
 
     await this.notifyCancelled(bookingId, by, refund, reason);
     return { booking: await this.viewOrThrow(bookingId), refund };
+  }
+
+  // ------------------------------------------------- admin: block a user
+
+  async previewCancelAllForUser(userId: string): Promise<BlockPreview> {
+    const upcoming = await this.bookings.findUpcomingForUser(userId);
+    const paid = upcoming.filter((b) => b.status === BookingStatus.CONFIRMED);
+    return {
+      bookingsToCancel: paid.length,
+      holdsToRelease: upcoming.length - paid.length,
+      refundCents: paid.reduce((sum, b) => sum + b.amountCents, 0),
+      inProgress: await this.bookings.countInProgressForUser(userId),
+      currency: BUSINESS.CURRENCY,
+    };
+  }
+
+  async cancelAllUpcomingForUser(
+    adminId: string,
+    userId: string,
+    reason: string
+  ): Promise<BulkCancelResult> {
+    const admin: AuthUser = { id: adminId, role: Role.ADMIN };
+    const result: BulkCancelResult = {
+      cancelled: 0,
+      releasedHolds: 0,
+      refundedCents: 0,
+      inProgress: await this.bookings.countInProgressForUser(userId),
+      failed: [],
+    };
+
+    for (const booking of await this.bookings.findUpcomingForUser(userId)) {
+      try {
+        if (booking.status === BookingStatus.PENDING_PAYMENT) {
+          if (await this.cancelUnpaid(booking, CancellationBy.ADMIN, reason)) {
+            result.releasedHolds++;
+          }
+          continue;
+        }
+        // an admin cancellation always refunds in full and tells both people
+        const done = await this.cancel(admin, booking.id, reason);
+        result.cancelled++;
+        result.refundedCents += done.refund.refundCents;
+      } catch (err) {
+        logger.error(`Could not cancel booking ${booking.id} while blocking ${userId}`, err);
+        result.failed.push(booking.id);
+      }
+    }
+    return result;
   }
 
   // -------------------------------------------------------------- payments

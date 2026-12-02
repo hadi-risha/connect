@@ -305,6 +305,18 @@ export class BookingRepository extends BaseRepository<IBooking> implements IBook
       .exec();
   }
 
+  countInProgressForUser(userId: string): Promise<number> {
+    const now = new Date();
+    return this.model
+      .countDocuments({
+        $or: [{ studentId: userId }, { instructorId: userId }],
+        status: BookingStatus.CONFIRMED,
+        startAt: { $lte: now },
+        endAt: { $gt: now },
+      })
+      .exec();
+  }
+
   // ---- read models ----
 
   async listDetailed(params: ListBookingsParams): Promise<PaginatedResult<BookingRow>> {

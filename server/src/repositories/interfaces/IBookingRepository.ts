@@ -88,6 +88,9 @@ export interface IBookingRepository extends IBaseRepository<IBooking> {
    */
   findUpcomingForUser(userId: string): Promise<HydratedDocument<IBooking>[]>;
 
+  /** Confirmed sessions that have started but not ended yet. */
+  countInProgressForUser(userId: string): Promise<number>;
+
   // ---- read models ----
   listDetailed(params: ListBookingsParams): Promise<PaginatedResult<BookingRow>>;
   findDetailed(id: string): Promise<BookingRow | null>;
