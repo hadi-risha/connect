@@ -21,7 +21,9 @@ import type {
   IBooking,
   StudentOverview,
 } from '../interfaces/booking.interface';
+import type { CallWindow } from '../interfaces/call.interface';
 import type { PaginatedResult } from '../interfaces/pagination.interface';
+import { makeRoomKey } from '../utils/callRoom';
 import { slotKey, type IBookingRepository } from '../repositories/interfaces/IBookingRepository';
 import type { ILockRepository } from '../repositories/interfaces/ILockRepository';
 import type { INotificationService } from './interfaces/INotificationService';
@@ -575,6 +577,20 @@ export class BookingService implements IBookingService {
     return (await this.enrich([await this.rowOrThrow(id)]))[0];
   }
 
+  /** When the video room is open. Only for upcoming paid bookings, so past sessions get no link. */
+  private callWindow(row: BookingRow, now: Date): CallWindow | undefined {
+    if (row.status !== BookingStatus.CONFIRMED || row.endAt <= now) return undefined;
+    const opensAt = new Date(
+      row.startAt.getTime() - BUSINESS.CALL_OPENS_MINUTES_BEFORE * MINUTE_MS
+    );
+    return {
+      roomKey: makeRoomKey(row.session._id, row.startAt),
+      opensAt,
+      closesAt: row.endAt,
+      canJoinNow: now >= opensAt,
+    };
+  }
+
   /** Adds canCancel and, for group sessions, how many students are on the slot (a number only). */
   private async enrich(rows: BookingRow[]): Promise<BookingView[]> {
     const groupSlots = rows
@@ -586,6 +602,7 @@ export class BookingService implements IBookingService {
     return rows.map((r) => ({
       ...r,
       canCancel: r.status === BookingStatus.CONFIRMED && r.startAt > now,
+      call: this.callWindow(r, now),
       participantCount:
         r.session.maxParticipants > 1
           ? (counts.get(slotKey(r.session._id, r.startAt)) ?? 0)

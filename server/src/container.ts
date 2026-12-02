@@ -26,6 +26,7 @@ import { ChatReportService } from './services/ChatReportService';
 import { ConversationBroadcaster } from './services/ConversationBroadcaster';
 import { ConversationService } from './services/ConversationService';
 import { MessageService } from './services/MessageService';
+import { CallService } from './services/CallService';
 import { OtpRepository } from './repositories/OtpRepository';
 import { RefreshTokenRepository } from './repositories/RefreshTokenRepository';
 import { UserRepository } from './repositories/UserRepository';
@@ -143,6 +144,8 @@ const chatReportService = new ChatReportService(
   messageRepository
 );
 
+const callService = new CallService(bookingRepository, sessionRepository);
+
 export const container = {
   userRepository,
   authService,
@@ -152,6 +155,7 @@ export const container = {
   slotService,
   paymentService,
   bookingService,
+  callService,
   gateway,
   conversationService,
   messageService,

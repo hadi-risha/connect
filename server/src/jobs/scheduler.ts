@@ -1,6 +1,7 @@
 import cron from 'node-cron';
 import { logger } from '../common/utils/logger';
 import type { IBookingService } from '../services/interfaces/IBookingService';
+import type { ICallService } from '../services/interfaces/ICallService';
 import type { IReminderService } from '../services/interfaces/IReminderService';
 
 const STARTUP_LOOKBACK_MS = 2 * 60 * 60 * 1000;
@@ -14,7 +15,11 @@ const STARTUP_LOOKBACK_MS = 2 * 60 * 60 * 1000;
  * It also runs once at startup. A free-tier server can sleep, so the first run looks back two
  * hours to catch up on anything that came due while it was away.
  */
-export function startScheduler(deps: { bookings: IBookingService; reminders: IReminderService }) {
+export function startScheduler(deps: {
+  bookings: IBookingService;
+  reminders: IReminderService;
+  calls: ICallService;
+}) {
   let running = false;
   let lastReminderCheck = new Date(Date.now() - STARTUP_LOOKBACK_MS);
 
@@ -22,6 +27,8 @@ export function startScheduler(deps: { bookings: IBookingService; reminders: IRe
     if (running) return; // never let two sweeps overlap
     running = true;
     try {
+      // first count everyone's time in calls, so attendance is right when sessions complete
+      await deps.calls.flushAttendance();
       const released = await deps.bookings.expireStaleHolds();
       const completed = await deps.bookings.completeFinished();
       if (released || completed) {

@@ -15,6 +15,7 @@ async function bootstrap() {
   const stopMaintenance = startScheduler({
     bookings: container.bookingService,
     reminders: container.reminderService,
+    calls: container.callService,
   });
 
   const app = createApp();
@@ -22,6 +23,7 @@ async function bootstrap() {
   const io = initSocketServer(server, {
     gateway: container.gateway,
     messages: container.messageService,
+    calls: container.callService,
     users: container.userRepository,
     conversations: container.conversationRepository,
   });
