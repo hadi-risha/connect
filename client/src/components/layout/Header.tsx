@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { ArrowLeftRight, Bell, LogOut, Menu, MessageCircle, X } from 'lucide-react';
+import { ArrowLeftRight, Bell, LogOut, Menu, MessageCircle, UserRound, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { post, errorInfo } from '@/lib/http';
 import { loadMe } from '@/store/authSlice';
+import { thumb } from '@/lib/upload';
 import { Logo } from '@/components/ui/Logo';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { LinkButton } from '@/components/ui/Button';
@@ -43,7 +44,7 @@ export function Header() {
 
   const links = !user ? baseLinks
     : user.role === 'student' ? [...baseLinks, { to: '/student/bookings', label: 'My bookings' }, ...(user.instructorApproved ? [] : [{ to: '/student/apply', label: 'Teach' }])]
-    : user.role === 'instructor' ? [{ to: '/instructor/sessions', label: 'Sessions' }, { to: '/instructor/bookings', label: 'Bookings' }, { to: '/instructor/students', label: 'Students' }, { to: '/instructor/earnings', label: 'Earnings' }, { to: '/instructor/profile', label: 'Profile' }]
+    : user.role === 'instructor' ? [{ to: '/instructor/sessions', label: 'Sessions' }, { to: '/instructor/bookings', label: 'Bookings' }, { to: '/instructor/students', label: 'Students' }, { to: '/instructor/earnings', label: 'Earnings' }, { to: '/instructor/profile', label: 'Teaching' }]
     : user.role === 'admin' ? [{ to: '/admin/home', label: 'Admin' }]
     : baseLinks;
 
@@ -79,11 +80,13 @@ export function Header() {
                 to={`/${user.role}/home`}
                 className="flex items-center gap-2 rounded-full bg-white/10 py-1.5 pl-1.5 pr-4 text-sm font-medium hover:bg-white/15"
               >
-                <span className="grid size-7 place-items-center rounded-full bg-accent text-xs font-bold text-accent-ink">
-                  {user.name.charAt(0).toUpperCase()}
+                <span className="grid size-7 place-items-center overflow-hidden rounded-full bg-accent text-xs font-bold text-accent-ink">
+                  {user.avatarUrl ? <img src={thumb(user.avatarUrl, 64)} alt="" className="size-full object-cover" /> : user.name.charAt(0).toUpperCase()}
                 </span>
                 {user.name.split(' ')[0]}
               </Link>
+              <Link to="/profile" aria-label="Your profile" title="Your profile"
+                className="grid size-10 place-items-center rounded-full text-white/70 hover:bg-white/10 hover:text-white"><UserRound className="size-5" /></Link>
               <button
                 onClick={signOut}
                 aria-label="Log out"
@@ -132,6 +135,7 @@ export function Header() {
                 <LinkButton to={`/${user.role}/home`} onClick={() => setOpen(false)}>
                   Go to my home
                 </LinkButton>
+                <Link to="/profile" onClick={() => setOpen(false)} className="grid h-11 place-items-center rounded-full border border-white/20 text-sm font-medium">Your profile</Link>
                 {user.role !== 'admin' ? <Link to="/chat" onClick={() => setOpen(false)} className="grid h-11 place-items-center rounded-full border border-white/20 text-sm font-medium">Chat</Link> : null}
                 <Link to="/notifications" onClick={() => setOpen(false)} className="grid h-11 place-items-center rounded-full border border-white/20 text-sm font-medium">Notifications</Link>
                 {user.instructorApproved && user.role !== 'admin' ? <button onClick={switchRole} className="h-11 rounded-full border border-white/20 text-sm font-medium">Switch to {user.role === 'student' ? 'instructor' : 'student'}</button> : null}

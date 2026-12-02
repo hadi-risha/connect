@@ -21,7 +21,7 @@ export default function Students() {
         {list.loading && !list.data ? <Spinner label="Loading students" /> : null}
         {list.data?.items.map((s) => (
           <article key={s.student._id} className="flex items-center gap-4 rounded-2xl border border-line bg-surface p-4 shadow-card">
-            <Avatar name={s.student.name} />
+            <Avatar name={s.student.name} src={s.student.avatarUrl} />
             <div className="min-w-0 flex-1">
               <p className="truncate font-semibold text-ink">{s.student.name}</p>
               <p className="text-sm text-muted">{s.bookings} booking{s.bookings === 1 ? '' : 's'} · last {new Date(s.lastSessionAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</p>

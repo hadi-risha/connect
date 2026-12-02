@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Clock, Users } from 'lucide-react';
+import { thumb } from '@/lib/upload';
 import { categoryGradient, duration, initials, money, sessionKind } from '@/lib/format';
 import type { SessionListItem } from '@/types/session';
 
@@ -11,7 +12,7 @@ export function SessionCard({ session: s }: { session: SessionListItem }) {
     >
       <div className="relative aspect-[16/9] overflow-hidden" style={{ background: categoryGradient(s.category) }}>
         {s.thumbnailUrl ? (
-          <img src={s.thumbnailUrl} alt="" loading="lazy" className="size-full object-cover transition duration-500 group-hover:scale-105" />
+          <img src={thumb(s.thumbnailUrl, 640)} alt="" loading="lazy" className="size-full object-cover transition duration-500 group-hover:scale-105" />
         ) : (
           <span className="absolute -bottom-4 -right-2 select-none font-serif text-[7rem] leading-none text-white/15" aria-hidden>
             {s.category.charAt(0)}

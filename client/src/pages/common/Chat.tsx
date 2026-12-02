@@ -77,12 +77,12 @@ export default function Chat() {
           {list === null ? <Spinner label="Loading chats" /> : null}
           {list?.map((c) => {
             const name = c.type === 'group' ? c.name ?? 'Group' : c.other?.name ?? 'Chat';
-            const preview = c.lastMessage ? (c.lastMessage.deleted ? 'Message deleted' : `${c.lastMessage.senderId === user.id ? 'You: ' : c.type === 'group' && c.lastMessage.senderName ? `${c.lastMessage.senderName}: ` : ''}${c.lastMessage.text ?? 'Image'}`) : 'No messages yet';
+            const preview = c.lastMessage ? (c.lastMessage.deleted ? 'Message deleted' : `${c.lastMessage.senderId === user.id ? 'You: ' : c.type === 'group' && c.lastMessage.senderName ? `${c.lastMessage.senderName}: ` : ''}${c.lastMessage.text ?? 'Picture'}`) : 'No messages yet';
             return (
               <li key={c._id}>
                 <button onClick={() => navigate(`/chat/${c._id}`)} aria-current={c._id === id ? 'true' : undefined}
                   className={`flex w-full items-center gap-3 rounded-2xl p-3 text-left transition ${c._id === id ? 'bg-surface-2' : 'hover:bg-surface-2'}`}>
-                  <Avatar name={name} group={c.type === 'group'} online={Boolean(c.other && online[c.other._id])} />
+                  <Avatar name={name} src={c.other?.avatarUrl} group={c.type === 'group'} online={Boolean(c.other && online[c.other._id])} />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-baseline justify-between gap-2"><span className="truncate font-semibold text-ink">{name}</span><span className="shrink-0 text-xs text-muted">{when(c.lastMessageAt)}</span></span>
                     <span className="flex items-center justify-between gap-2"><span className={`truncate text-sm ${c.unreadCount ? 'font-medium text-ink' : 'text-muted'}`}>{preview}</span>

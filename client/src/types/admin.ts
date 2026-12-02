@@ -5,6 +5,7 @@ export interface AdminUser {
   _id: string;
   name: string;
   email: string;
+  avatarUrl?: string;
   role: 'student' | 'instructor' | 'admin';
   providers: string[];
   isVerified: boolean;

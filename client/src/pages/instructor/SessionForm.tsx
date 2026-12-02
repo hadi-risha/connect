@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { get, post, http, errorInfo } from '@/lib/http';
 import { useApi } from '@/hooks/useApi';
 import { Field } from '@/components/ui/Field';
+import { ImagePicker } from '@/components/ui/ImagePicker';
 import { Button } from '@/components/ui/Button';
 import { Spinner } from '@/components/ui/Spinner';
 import { CATEGORIES } from '@/types/session';
@@ -33,6 +34,7 @@ function Form({ initial, id, onDone }: { initial: MySession | null; id?: string;
   const [title, setTitle] = useState(initial?.title ?? '');
   const [description, setDescription] = useState(initial?.description ?? '');
   const [category, setCategory] = useState<string>(initial?.category ?? CATEGORIES[0]);
+  const [thumbnail, setThumbnail] = useState(initial?.thumbnailUrl);
   const [price, setPrice] = useState(initial ? String(initial.priceCents / 100) : '');
   const [minutes, setMinutes] = useState(String(initial?.durationMinutes ?? 60));
   const [seats, setSeats] = useState(String(initial?.maxParticipants ?? 1));
@@ -57,7 +59,7 @@ function Form({ initial, id, onDone }: { initial: MySession | null; id?: string;
     e.preventDefault();
     setBusy(true); setErrors({}); setFormError('');
     const body = {
-      title, description, category, priceCents: Math.round(Number(price) * 100), durationMinutes: Number(minutes),
+      title, description, category, thumbnailUrl: thumbnail, priceCents: Math.round(Number(price) * 100), durationMinutes: Number(minutes),
       maxParticipants: Number(seats),
       availability: { timezone, weeklySlots: slots, blockedDates: blocked, bookingWindowDays: Number(windowDays) },
     };
@@ -91,6 +93,8 @@ function Form({ initial, id, onDone }: { initial: MySession | null; id?: string;
               className={`w-full rounded-xl border bg-surface p-4 text-ink focus:border-accent focus:outline-none ${err('description') ? 'border-coral' : 'border-line'}`} />
             <p className={`mt-1.5 text-sm ${err('description') ? 'text-coral' : 'text-muted'}`}>{err('description') ?? 'What will students learn or do? At least 20 characters.'}</p>
           </div>
+          <ImagePicker label="Cover picture (optional)" folder="sessions" maxSide={1280} value={thumbnail} onChange={setThumbnail}
+            hint="Shown on the session card and page. A wide picture works best." />
           <div>
             <label htmlFor="cat" className="mb-1.5 block text-sm font-medium text-ink">Subject</label>
             <select id="cat" value={category} onChange={(e) => setCategory(e.target.value)} className="h-12 w-full rounded-xl border border-line bg-surface px-4 text-ink focus:border-accent focus:outline-none">

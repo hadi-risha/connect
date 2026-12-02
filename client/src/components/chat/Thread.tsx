@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
-import { ArrowLeft, Ban, Check, Flag, Info, Pencil, Send, SmilePlus, Trash2, X } from 'lucide-react';
+import { ArrowLeft, Ban, Check, Flag, ImagePlus, Info, Loader2, Pencil, Send, SmilePlus, Trash2, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { get, post, errorInfo } from '@/lib/http';
 import { getSocket, request } from '@/lib/socket';
 import { Modal } from '@/components/ui/Modal';
+import { thumb, uploadImage } from '@/lib/upload';
 import { Button } from '@/components/ui/Button';
 import { Spinner } from '@/components/ui/Spinner';
 import { Avatar } from './Avatar';
@@ -30,6 +31,8 @@ export function Thread({ conversation: c, meId, online, onBack, onClosed }: {
   const [editing, setEditing] = useState<Message | null>(null);
   const [typing, setTyping] = useState(false);
   const [info, setInfo] = useState(false);
+  const [sending, setSending] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
   const [report, setReport] = useState<Message | null>(null);
   const bottom = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
@@ -115,6 +118,17 @@ export function Thread({ conversation: c, meId, online, onBack, onClosed }: {
     }
   };
 
+  const sendImage = async (file?: File) => {
+    if (!file) return;
+    setSending(true);
+    stick.current = true;
+    try {
+      const url = await uploadImage(file, { folder: 'chat', maxSide: 1600 });
+      await request('message:send', { conversationId: c._id, imageUrl: url, clientId: crypto.randomUUID() });
+    } catch (err) { toast.error(err instanceof Error ? err.message : 'Could not send the picture'); }
+    finally { setSending(false); if (fileInput.current) fileInput.current.value = ''; }
+  };
+
   const act = (event: string, payload: object) => request(event, payload).catch((err: Error) => toast.error(err.message));
 
   const toggleBlock = async () => {
@@ -130,7 +144,7 @@ export function Thread({ conversation: c, meId, online, onBack, onClosed }: {
     <section className="flex h-full min-h-0 flex-col" aria-label={`Chat with ${title}`}>
       <header className="flex items-center gap-3 border-b border-line bg-surface px-3 py-3 sm:px-5">
         <button onClick={onBack} aria-label="Back to chats" className="grid size-9 place-items-center rounded-full hover:bg-surface-2 md:hidden"><ArrowLeft className="size-5" /></button>
-        <Avatar name={title} group={group} online={online} />
+        <Avatar name={title} src={c.other?.avatarUrl} group={group} online={online} />
         <div className="min-w-0 flex-1">
           <h2 className="truncate font-semibold text-ink">{title}</h2>
           <p className="truncate text-xs text-muted">{typing ? 'typing…' : group ? `${c.memberCount} members` : online ? 'Online' : 'Offline'}</p>
@@ -178,6 +192,15 @@ export function Thread({ conversation: c, meId, online, onBack, onClosed }: {
               <button type="button" onClick={() => { setEditing(null); setText(''); }} aria-label="Cancel editing"><X className="size-4" /></button></p>
           ) : null}
           <div className="flex items-end gap-2">
+            {!editing ? (
+              <>
+                <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" aria-label="Choose a picture to send" onChange={(e) => sendImage(e.target.files?.[0])} />
+                <button type="button" onClick={() => fileInput.current?.click()} disabled={sending} aria-label="Send a picture" title="Send a picture"
+                  className="grid size-11 shrink-0 place-items-center rounded-full text-muted transition hover:bg-surface-2 hover:text-ink disabled:opacity-50">
+                  {sending ? <Loader2 className="size-5 animate-spin" aria-hidden /> : <ImagePlus className="size-5" aria-hidden />}
+                </button>
+              </>
+            ) : null}
             <textarea value={text} onChange={(e) => onType(e.target.value)} rows={1} maxLength={2000} placeholder="Write a message" aria-label="Message"
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }}
               className="max-h-32 min-h-11 flex-1 resize-none rounded-2xl border border-line bg-bg px-4 py-2.5 text-ink focus:border-accent focus:outline-none" />
@@ -208,9 +231,18 @@ function Bubble({ m, mine, showName, meId, onEdit, onDelete, onReact, onReport }
       <div className={`flex max-w-[85%] items-end gap-1 sm:max-w-[70%] ${mine ? 'flex-row-reverse' : ''}`}>
         <div>
           {showName ? <p className="mb-0.5 ml-3 text-xs font-medium text-muted">{m.sender.name}</p> : null}
-          <div className={`rounded-2xl px-4 py-2.5 text-[15px] leading-relaxed ${mine ? 'rounded-br-md bg-accent text-accent-ink' : 'rounded-bl-md border border-line bg-surface text-ink'}`}>
-            {m.deleted ? <span className="italic opacity-70">This message was deleted</span> : <span className="whitespace-pre-wrap break-words">{m.text}</span>}
-            <span className={`ml-3 inline-block text-[11px] ${mine ? 'text-accent-ink/70' : 'text-muted'}`}>{clock(m.createdAt)}{m.editedAt && !m.deleted ? ' · edited' : ''}</span>
+          <div className={`rounded-2xl ${m.imageUrl && !m.deleted ? 'p-1.5' : 'px-4 py-2.5'} text-[15px] leading-relaxed ${mine ? 'rounded-br-md bg-accent text-accent-ink' : 'rounded-bl-md border border-line bg-surface text-ink'}`}>
+            {m.deleted ? <span className="italic opacity-70">This message was deleted</span> : (
+              <>
+                {m.imageUrl ? (
+                  <a href={m.imageUrl} target="_blank" rel="noreferrer" className="mb-1 block">
+                    <img src={thumb(m.imageUrl, 480)} alt="Picture sent in the chat" loading="lazy" className="max-h-72 rounded-xl object-cover" />
+                  </a>
+                ) : null}
+                {m.text ? <span className="whitespace-pre-wrap break-words">{m.text}</span> : null}
+              </>
+            )}
+            <span className={`${m.imageUrl && !m.deleted ? 'mx-2 mb-0.5 mt-1 block text-right' : 'ml-3 inline-block'} text-[11px] ${mine ? 'text-accent-ink/70' : 'text-muted'}`}>{clock(m.createdAt)}{m.editedAt && !m.deleted ? ' · edited' : ''}</span>
           </div>
           {Object.keys(counts).length ? (
             <div className={`-mt-2 flex gap-1 ${mine ? 'justify-end' : ''} px-2`}>

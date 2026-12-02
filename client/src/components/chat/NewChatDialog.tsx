@@ -48,7 +48,7 @@ export function NewChatDialog({ open, onClose, onOpen, role, onGroup }: {
         {results.map((r) => (
           <li key={r._id}>
             <button onClick={() => start(r)} className="flex w-full items-center gap-3 rounded-xl p-2.5 text-left hover:bg-surface-2">
-              <Avatar name={r.name} />
+              <Avatar name={r.name} src={r.avatarUrl} />
               <span className="min-w-0"><span className="block font-medium text-ink">{r.name}</span>
                 {r.headline ? <span className="block truncate text-xs text-muted">{r.headline}</span> : null}</span>
             </button>

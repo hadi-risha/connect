@@ -26,6 +26,7 @@ export interface MySession {
   currency: string;
   durationMinutes: number;
   maxParticipants: number;
+  thumbnailUrl?: string;
   status: 'active' | 'archived';
   availability: {
     timezone: string;

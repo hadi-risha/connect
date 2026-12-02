@@ -27,6 +27,7 @@ const CallRoom = lazy(() => import('@/pages/common/CallRoom'));
 const Chat = lazy(() => import('@/pages/common/Chat'));
 const JoinGroup = lazy(() => import('@/pages/common/JoinGroup'));
 const Notifications = lazy(() => import('@/pages/common/Notifications'));
+const Profile = lazy(() => import('@/pages/common/Profile'));
 const Apply = lazy(() => import('@/pages/student/Apply'));
 const InstructorHome = lazy(() => import('@/pages/instructor/InstructorHome'));
 const MySessions = lazy(() => import('@/pages/instructor/MySessions'));
@@ -83,6 +84,7 @@ export default function App() {
           <Route element={<RequireAuth />}>
             <Route path="/instructors/:id" element={<InstructorProfile />} />
             <Route path="/notifications" element={<Notifications />} />
+            <Route path="/profile" element={<Profile />} />
           </Route>
           <Route element={<RequireAuth roles={[Role.STUDENT, Role.INSTRUCTOR]} />}>
             <Route path="/chat" element={<Chat />} />

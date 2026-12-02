@@ -40,7 +40,7 @@ export function GroupInfo({ conversation: c, meId, open, onClose, onLeft }: {
       <ul className="mt-2 max-h-56 space-y-1 overflow-y-auto">
         {members.map((m) => (
           <li key={m.user._id} className="flex items-center gap-3 rounded-xl p-2">
-            <Avatar name={m.user.name} size="sm" />
+            <Avatar name={m.user.name} src={m.user.avatarUrl} size="sm" />
             <span className="min-w-0 flex-1 truncate text-sm text-ink">{m.user.name}{m.user._id === meId ? ' (you)' : ''}</span>
             {m.role === 'admin' ? <ShieldCheck className="size-4 text-accent" aria-label="Admin" /> : null}
             {admin && m.user._id !== meId ? <button onClick={() => remove(m.user._id)} aria-label={`Remove ${m.user.name}`} className="grid size-7 place-items-center rounded-full text-muted hover:text-coral"><UserMinus className="size-4" /></button> : null}

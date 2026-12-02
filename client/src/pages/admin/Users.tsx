@@ -46,7 +46,7 @@ export default function Users() {
         {list.data?.items.map((u) => (
           <li key={u._id}>
             <button onClick={() => setOpen(u)} className="flex w-full items-center gap-4 rounded-2xl border border-line bg-surface p-4 text-left shadow-card transition hover:border-accent/50">
-              <Avatar name={u.name} />
+              <Avatar name={u.name} src={u.avatarUrl} />
               <span className="min-w-0 flex-1"><span className="block truncate font-semibold text-ink">{u.name}</span><span className="block truncate text-sm text-muted">{u.email}</span></span>
               <span className="hidden rounded-full bg-surface-2 px-3 py-1 text-xs capitalize text-muted sm:block">{u.role}</span>
               {u.isBlocked ? <span className="rounded-full bg-coral/15 px-3 py-1 text-xs font-semibold text-coral">Blocked</span> : null}
