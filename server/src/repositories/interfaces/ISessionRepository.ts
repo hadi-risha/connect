@@ -22,9 +22,19 @@ export interface BrowseSessionsQuery {
   excludeIds?: string[];
 }
 
+export interface RecommendQuery {
+  categories: SessionCategory[];
+  /** Recent search words, matched against title and description */
+  terms: string[];
+  excludeIds?: string[];
+  limit: number;
+}
+
 export interface ISessionRepository extends IBaseRepository<ISession> {
   /** Public listing: active sessions whose instructor is currently an active instructor. */
   browse(query: BrowseSessionsQuery): Promise<PaginatedResult<SessionListItem>>;
+  /** Sessions matching the given categories or search words, newest first. */
+  recommend(query: RecommendQuery): Promise<SessionListItem[]>;
   findDetail(id: string): Promise<SessionDetail | null>;
   findActiveByInstructor(
     instructorId: string,

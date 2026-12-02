@@ -10,7 +10,11 @@ import type {
 } from '../interfaces/session.interface';
 import { SessionModel } from '../models/Session.model';
 import { BaseRepository } from './BaseRepository';
-import type { BrowseSessionsQuery, ISessionRepository } from './interfaces/ISessionRepository';
+import type {
+  BrowseSessionsQuery,
+  ISessionRepository,
+  RecommendQuery,
+} from './interfaces/ISessionRepository';
 
 const SORTS: Record<SessionSortOption, Record<string, 1 | -1>> = {
   [SessionSortOption.NEWEST]: { createdAt: -1 },
@@ -70,7 +74,36 @@ export class SessionRepository extends BaseRepository<ISession> implements ISess
       match._id = { $nin: query.excludeIds.map((id) => new Types.ObjectId(id)) };
     }
 
-    const skip = (query.page - 1) * query.limit;
+    return this.listPage(match, SORTS[query.sort], query.page, query.limit);
+  }
+
+  async recommend(query: RecommendQuery): Promise<SessionListItem[]> {
+    const match: Record<string, unknown> = { status: SessionStatus.ACTIVE };
+    if (query.excludeIds?.length) {
+      match._id = { $nin: query.excludeIds.map((id) => new Types.ObjectId(id)) };
+    }
+
+    const either: Record<string, unknown>[] = [];
+    if (query.categories.length) either.push({ category: { $in: query.categories } });
+    for (const term of query.terms) {
+      const rx = new RegExp(escapeRegex(term), 'i');
+      either.push({ title: rx }, { description: rx });
+    }
+    // nothing to go on yet (new user): fall back to the newest sessions
+    if (either.length) match.$or = either;
+
+    const page = await this.listPage(match, SORTS[SessionSortOption.NEWEST], 1, query.limit);
+    return page.items;
+  }
+
+  /** One page of public session cards for any filter. Hides sessions of non-instructors. */
+  private async listPage(
+    match: Record<string, unknown>,
+    sort: Record<string, 1 | -1>,
+    page: number,
+    limit: number
+  ): Promise<PaginatedResult<SessionListItem>> {
+    const skip = (page - 1) * limit;
 
     const [result] = await this.model.aggregate<{
       items: SessionListItem[];
@@ -82,12 +115,12 @@ export class SessionRepository extends BaseRepository<ISession> implements ISess
       // someone who switched back to student, or was blocked, is not listed
       { $match: { 'u.role': Role.INSTRUCTOR, 'u.isBlocked': false } },
       { $project: { u: 0 } },
-      { $sort: SORTS[query.sort] },
+      { $sort: sort },
       {
         $facet: {
           items: [
             { $skip: skip },
-            { $limit: query.limit },
+            { $limit: limit },
             ...joinInstructor,
             {
               $project: {
@@ -113,9 +146,9 @@ export class SessionRepository extends BaseRepository<ISession> implements ISess
     return {
       items: result.items,
       total,
-      page: query.page,
-      limit: query.limit,
-      totalPages: Math.max(1, Math.ceil(total / query.limit)),
+      page: page,
+      limit: limit,
+      totalPages: Math.max(1, Math.ceil(total / limit)),
     };
   }
 
