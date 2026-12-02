@@ -1,0 +1,97 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Design tokens. Light is the warm peach of the original site, dark is the same navy used for the header. */
+:root {
+  --bg: #fff6ef;
+  --surface: #ffffff;
+  --surface-2: #fff0e5;
+  --ink: #0b1b2b;
+  --muted: #587084;
+  --line: #f1dccb;
+  --brand: #051e30;
+  --accent: #ff5a1f;
+  --accent-ink: #ffffff;
+  --mint: #3ee1a6;
+  --coral: #ff5c4c;
+  --ring: rgba(255, 90, 31, 0.45);
+  --shadow: 0 1px 2px rgba(5, 30, 48, 0.06), 0 8px 24px rgba(5, 30, 48, 0.06);
+}
+.dark {
+  --bg: #061521;
+  --surface: #0c2233;
+  --surface-2: #11304a;
+  --ink: #e9f1f7;
+  --muted: #8fa7ba;
+  --line: #1b3a53;
+  --brand: #04121c;
+  --accent: #ff6f3c;
+  --accent-ink: #1a0a02;
+  --ring: rgba(255, 111, 60, 0.5);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-mint: var(--mint);
+  --color-coral: var(--coral);
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Fraunces", Georgia, serif;
+  --font-logo: "JetBrains Mono", ui-monospace, monospace;
+  --shadow-card: var(--shadow);
+}
+
+html {
+  color-scheme: light;
+}
+html.dark {
+  color-scheme: dark;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* Faint grid behind the hero, like the original home page. */
+.grid-bg {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--line) 55%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--line) 55%, transparent) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse at 50% 30%, black 35%, transparent 80%);
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.rise { animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

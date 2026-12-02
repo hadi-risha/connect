@@ -1,0 +1,63 @@
+import { useEffect } from 'react';
+import { Route, Routes } from 'react-router-dom';
+import { Toaster } from 'react-hot-toast';
+import { useAppDispatch } from '@/hooks/redux';
+import { bootSession } from '@/store/authSlice';
+import { Role } from '@/types/api';
+import { GuestOnly, RequireAuth } from '@/routes/guards';
+import { PublicLayout } from '@/components/layout/PublicLayout';
+import { AuthLayout } from '@/components/layout/AuthLayout';
+import Landing from '@/pages/public/Landing';
+import Login from '@/pages/public/Login';
+import Signup from '@/pages/public/Signup';
+import Verify from '@/pages/public/Verify';
+import ForgotPassword from '@/pages/public/ForgotPassword';
+import ResetPassword from '@/pages/public/ResetPassword';
+import AuthCallback from '@/pages/public/AuthCallback';
+import Welcome from '@/pages/common/Welcome';
+import { NotFound, Unauthorized } from '@/pages/common/StatusPage';
+
+export default function App() {
+  const dispatch = useAppDispatch();
+  useEffect(() => {
+    dispatch(bootSession());
+  }, [dispatch]);
+
+  return (
+    <>
+      <Toaster
+        position="top-right"
+        toastOptions={{ duration: 3500, style: { background: '#051e30', color: '#fff', borderRadius: '14px' } }}
+      />
+      <Routes>
+        <Route element={<GuestOnly />}>
+          <Route element={<AuthLayout />}>
+            <Route path="/login" element={<Login />} />
+            <Route path="/signup" element={<Signup />} />
+            <Route path="/verify" element={<Verify />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
+          </Route>
+        </Route>
+        <Route path="/auth/callback" element={<AuthCallback />} />
+
+        <Route element={<PublicLayout />}>
+          <Route path="/" element={<Landing />} />
+          <Route path="/unauthorized" element={<Unauthorized />} />
+
+          <Route element={<RequireAuth roles={[Role.STUDENT]} />}>
+            <Route path="/student/home" element={<Welcome />} />
+          </Route>
+          <Route element={<RequireAuth roles={[Role.INSTRUCTOR]} />}>
+            <Route path="/instructor/home" element={<Welcome />} />
+          </Route>
+          <Route element={<RequireAuth roles={[Role.ADMIN]} />}>
+            <Route path="/admin/home" element={<Welcome />} />
+          </Route>
+
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Routes>
+    </>
+  );
+}
