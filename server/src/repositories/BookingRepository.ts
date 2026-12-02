@@ -187,12 +187,6 @@ export class BookingRepository extends BaseRepository<IBooking> implements IBook
     return this.model.findOne({ paymentIntentId }).exec();
   }
 
-  countActiveOnSlotBefore(sessionId: string, startAt: Date, beforeId: string): Promise<number> {
-    return this.model
-      .countDocuments({ sessionId, startAt, _id: { $lt: beforeId }, ...activeNow() })
-      .exec();
-  }
-
   transition(
     id: string,
     expected: IBooking['status'],

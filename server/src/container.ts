@@ -11,6 +11,7 @@ import { SessionService } from './services/SessionService';
 import { SlotService } from './services/SlotService';
 import { StripePaymentService } from './integrations/payment.service';
 import { BookingService } from './services/BookingService';
+import { LockRepository } from './repositories/LockRepository';
 import { OtpRepository } from './repositories/OtpRepository';
 import { RefreshTokenRepository } from './repositories/RefreshTokenRepository';
 import { UserRepository } from './repositories/UserRepository';
@@ -29,6 +30,7 @@ const instructorProfileRepository = new InstructorProfileRepository();
 
 const sessionRepository = new SessionRepository();
 const bookingRepository = new BookingRepository();
+const lockRepository = new LockRepository();
 
 const emailService = new EmailService();
 const googleService = new GoogleOAuthService();
@@ -63,7 +65,8 @@ const bookingService = new BookingService(
   sessionRepository,
   userRepository,
   slotService,
-  paymentService
+  paymentService,
+  lockRepository
 );
 
 export const container = {

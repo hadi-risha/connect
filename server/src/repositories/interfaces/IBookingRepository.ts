@@ -43,9 +43,6 @@ export interface IBookingRepository extends IBaseRepository<IBooking> {
 
   findByPaymentIntentId(paymentIntentId: string): Promise<HydratedDocument<IBooking> | null>;
 
-  /** Active bookings on the same slot that were created before this one. */
-  countActiveOnSlotBefore(sessionId: string, startAt: Date, beforeId: string): Promise<number>;
-
   /**
    * Changes a booking only if it is still in the expected status.
    * Returns null when someone else got there first, which is what stops double refunds.

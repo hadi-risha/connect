@@ -21,8 +21,8 @@ import type {
   StudentOverview,
 } from '../interfaces/booking.interface';
 import type { PaginatedResult } from '../interfaces/pagination.interface';
-import type { ISession } from '../interfaces/session.interface';
 import { slotKey, type IBookingRepository } from '../repositories/interfaces/IBookingRepository';
+import type { ILockRepository } from '../repositories/interfaces/ILockRepository';
 import type { ISessionRepository } from '../repositories/interfaces/ISessionRepository';
 import type { IUserRepository } from '../repositories/interfaces/IUserRepository';
 import { calculateRefund, type RefundDecision } from '../utils/refundPolicy';
@@ -31,9 +31,11 @@ import type { CancelResult, CreatedBooking, IBookingService } from './interfaces
 import type { ISlotService } from './interfaces/ISlotService';
 
 type BookingDoc = HydratedDocument<IBooking>;
-type SessionDoc = HydratedDocument<ISession>;
 
 const MINUTE_MS = 60_000;
+const LOCK_TTL_MS = 10_000;
+const LOCK_WAIT_MS = 5_000;
+const LOCK_RETRY_MS = 75;
 
 export class BookingService implements IBookingService {
   constructor(
@@ -41,7 +43,8 @@ export class BookingService implements IBookingService {
     private readonly sessions: ISessionRepository,
     private readonly users: IUserRepository,
     private readonly slots: ISlotService,
-    private readonly payments: IPaymentService
+    private readonly payments: IPaymentService,
+    private readonly locks: ILockRepository
   ) {}
 
   // ---------------------------------------------------------------- create
@@ -56,27 +59,30 @@ export class BookingService implements IBookingService {
       throw ApiError.notFound('Session not found');
     }
 
-    // Is this a real slot, with a free seat and no clash for either side?
-    const slot = await this.slots.getBookableSlot(session, dto.startAt, studentId);
+    // The check and the insert happen under a lock, so the last seat cannot be sold twice.
+    const booking = await this.withLocks(
+      [`instructor:${session.instructorId}`, `student:${studentId}`],
+      async () => {
+        // Is this a real slot, with a free seat and no clash for either side?
+        const slot = await this.slots.getBookableSlot(session, dto.startAt, studentId);
 
-    const booking = await this.bookings.create({
-      sessionId: session._id,
-      instructorId: session.instructorId,
-      studentId: new Types.ObjectId(studentId),
-      startAt: new Date(slot.startAt),
-      endAt: new Date(slot.endAt),
-      amountCents: session.priceCents,
-      currency: session.currency,
-      status: BookingStatus.PENDING_PAYMENT,
-      paymentStatus: PaymentStatus.PENDING,
-      attendance: AttendanceStatus.PENDING,
-      refundedCents: 0,
-      attendedSeconds: 0,
-      holdExpiresAt: new Date(Date.now() + BUSINESS.SEAT_HOLD_MINUTES * MINUTE_MS),
-    });
-
-    // Two students can pass the check above at the same moment. The earlier booking wins.
-    await this.dropIfLostRace(booking, session);
+        return this.bookings.create({
+          sessionId: session._id,
+          instructorId: session.instructorId,
+          studentId: new Types.ObjectId(studentId),
+          startAt: new Date(slot.startAt),
+          endAt: new Date(slot.endAt),
+          amountCents: session.priceCents,
+          currency: session.currency,
+          status: BookingStatus.PENDING_PAYMENT,
+          paymentStatus: PaymentStatus.PENDING,
+          attendance: AttendanceStatus.PENDING,
+          refundedCents: 0,
+          attendedSeconds: 0,
+          holdExpiresAt: new Date(Date.now() + BUSINESS.SEAT_HOLD_MINUTES * MINUTE_MS),
+        });
+      }
+    );
 
     let clientSecret: string;
     try {
@@ -401,43 +407,30 @@ export class BookingService implements IBookingService {
     }
   }
 
-  private async dropIfLostRace(booking: BookingDoc, session: SessionDoc): Promise<void> {
-    const lost = async (message: string, code: string): Promise<never> => {
-      await this.bookings.deleteById(booking.id);
-      throw ApiError.conflict(message, code);
-    };
-
-    const earlierOnSlot = await this.bookings.countActiveOnSlotBefore(
-      session.id,
-      booking.startAt,
-      booking.id
-    );
-    if (earlierOnSlot >= session.maxParticipants) {
-      return lost('Someone just took the last seat. Please pick another time', 'SLOT_FULL');
-    }
-
-    const isEarlier = (b: BookingDoc) => b.id < booking.id;
-    const sameSlot = (b: BookingDoc) =>
-      b.sessionId.equals(booking.sessionId) && b.startAt.getTime() === booking.startAt.getTime();
-
-    const mine = await this.bookings.findActiveForUserBetween(
-      'student',
-      booking.studentId.toString(),
-      booking.startAt,
-      booking.endAt
-    );
-    if (mine.some((b) => b.id !== booking.id && isEarlier(b))) {
-      return lost('You already have a booking at this time', 'STUDENT_BUSY');
-    }
-
-    const theirs = await this.bookings.findActiveForUserBetween(
-      'instructor',
-      booking.instructorId.toString(),
-      booking.startAt,
-      booking.endAt
-    );
-    if (theirs.some((b) => b.id !== booking.id && isEarlier(b) && !sameSlot(b))) {
-      return lost('The instructor was just booked for this time', 'INSTRUCTOR_BUSY');
+  /**
+   * Runs `work` while holding a lock per key, so two requests for the same instructor
+   * or the same student cannot pass the availability check at the same moment.
+   */
+  private async withLocks<T>(keys: string[], work: () => Promise<T>): Promise<T> {
+    const held: string[] = [];
+    try {
+      // always in the same order, so two requests can never wait on each other
+      for (const key of [...keys].sort()) {
+        const deadline = Date.now() + LOCK_WAIT_MS;
+        while (!(await this.locks.tryAcquire(key, LOCK_TTL_MS))) {
+          if (Date.now() > deadline) {
+            throw ApiError.conflict(
+              'Many bookings are happening right now. Please try again',
+              'BUSY'
+            );
+          }
+          await new Promise((resolve) => setTimeout(resolve, LOCK_RETRY_MS));
+        }
+        held.push(key);
+      }
+      return await work();
+    } finally {
+      await Promise.all(held.map((key) => this.locks.release(key)));
     }
   }
 
