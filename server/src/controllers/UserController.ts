@@ -17,6 +17,15 @@ export class UserController {
     });
   };
 
+  switchRole = async (req: Request, res: Response) => {
+    const user = await this.users.switchRole(req.user!.id, req.body);
+    res.json({
+      success: true,
+      message: `You are now using Connect as a ${user.role}`,
+      data: { user },
+    });
+  };
+
   uploadAuth = (_req: Request, res: Response) => {
     res.json({ success: true, data: this.users.getUploadAuth() });
   };

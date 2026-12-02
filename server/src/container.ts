@@ -39,7 +39,12 @@ const authService = new AuthService(
   emailService
 );
 
-const userService = new UserService(userRepository, refreshTokenRepository, imageKitService);
+const userService = new UserService(
+  userRepository,
+  refreshTokenRepository,
+  imageKitService,
+  bookingRepository
+);
 
 const instructorService = new InstructorService(
   userRepository,

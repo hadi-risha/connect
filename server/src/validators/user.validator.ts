@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { Role } from '../constants';
 import { ownImageUrl, timezone } from './common';
 
 export const updateProfileSchema = z
@@ -26,5 +27,10 @@ export const changePasswordSchema = z
     path: ['newPassword'],
   });
 
+export const switchRoleSchema = z.object({
+  role: z.enum([Role.STUDENT, Role.INSTRUCTOR]),
+});
+
+export type SwitchRoleDto = z.infer<typeof switchRoleSchema>;
 export type UpdateProfileDto = z.infer<typeof updateProfileSchema>;
 export type ChangePasswordDto = z.infer<typeof changePasswordSchema>;
