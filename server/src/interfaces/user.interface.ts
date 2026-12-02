@@ -8,8 +8,11 @@ export interface IUser {
   providers: AuthProvider[];
   googleId?: string;
   avatarUrl?: string;
+  bio?: string;
   isVerified: boolean;
   isBlocked: boolean;
+  /** Set once an admin approves the instructor application. Lets the user switch roles freely. */
+  instructorApproved: boolean;
   timezone: string;
   lastLoginAt?: Date;
   createdAt: Date;
@@ -23,7 +26,9 @@ export interface PublicUser {
   email: string;
   role: Role;
   avatarUrl?: string;
+  bio?: string;
   isVerified: boolean;
+  instructorApproved: boolean;
   timezone: string;
   providers: AuthProvider[];
 }

@@ -8,6 +8,7 @@ import type { IUser, PublicUser } from '../interfaces/user.interface';
 import type { IOtpRepository } from '../repositories/interfaces/IOtpRepository';
 import type { IRefreshTokenRepository } from '../repositories/interfaces/IRefreshTokenRepository';
 import type { IUserRepository } from '../repositories/interfaces/IUserRepository';
+import { toPublicUser } from '../mappers/user.mapper';
 import { generateOtp, randomToken, safeEqual, sha256 } from '../utils/crypto';
 import { signAccessToken } from '../utils/jwt';
 import { comparePassword, hashPassword } from '../utils/password';
@@ -198,7 +199,7 @@ export class AuthService implements IAuthService {
     const user = await this.users.findById(userId);
     if (!user) throw ApiError.unauthorized('Please sign in again', 'USER_NOT_FOUND');
     this.assertNotBlocked(user);
-    return this.toPublicUser(user);
+    return toPublicUser(user);
   }
 
   // ---- helpers ----
@@ -268,20 +269,7 @@ export class AuthService implements IAuthService {
     return {
       accessToken: signAccessToken({ sub: user.id, role: user.role }),
       refreshToken,
-      user: this.toPublicUser(user),
-    };
-  }
-
-  private toPublicUser(user: UserDoc): PublicUser {
-    return {
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      role: user.role,
-      avatarUrl: user.avatarUrl,
-      isVerified: user.isVerified,
-      timezone: user.timezone,
-      providers: user.providers,
+      user: toPublicUser(user),
     };
   }
 }
