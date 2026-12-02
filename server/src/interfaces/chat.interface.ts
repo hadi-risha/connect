@@ -78,6 +78,8 @@ export interface IChatReport {
   details?: string;
   status: ReportStatus;
   resolutionNote?: string;
+  reviewedBy?: Types.ObjectId;
+  reviewedAt?: Date;
   createdAt: Date;
   updatedAt: Date;
 }

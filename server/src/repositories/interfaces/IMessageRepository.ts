@@ -17,6 +17,13 @@ export interface IMessageRepository extends IBaseRepository<IMessage> {
     conversationId: string,
     query: MessagePageQuery
   ): Promise<HydratedDocument<IMessage>[]>;
+  /** A few messages before and after one message, oldest first (for moderation). */
+  listAround(
+    conversationId: string,
+    messageId: string,
+    before: number,
+    after: number
+  ): Promise<HydratedDocument<IMessage>[]>;
   latest(conversationId: string): Promise<HydratedDocument<IMessage> | null>;
   edit(messageId: string, text: string): Promise<HydratedDocument<IMessage> | null>;
   /** Removes the content and reactions, keeps a placeholder. */

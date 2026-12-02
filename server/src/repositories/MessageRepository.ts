@@ -86,4 +86,26 @@ export class MessageRepository extends BaseRepository<IMessage> implements IMess
   async deleteByConversation(conversationId: string): Promise<void> {
     await this.model.deleteMany({ conversationId }).exec();
   }
+
+  async listAround(
+    conversationId: string,
+    messageId: string,
+    before: number,
+    after: number
+  ): Promise<HydratedDocument<IMessage>[]> {
+    const [older, center, newer] = await Promise.all([
+      this.model
+        .find({ conversationId, _id: { $lt: messageId } })
+        .sort({ _id: -1 })
+        .limit(before)
+        .exec(),
+      this.model.findById(messageId).exec(),
+      this.model
+        .find({ conversationId, _id: { $gt: messageId } })
+        .sort({ _id: 1 })
+        .limit(after)
+        .exec(),
+    ]);
+    return [...older.reverse(), ...(center ? [center] : []), ...newer];
+  }
 }

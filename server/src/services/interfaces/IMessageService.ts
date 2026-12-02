@@ -14,6 +14,8 @@ export interface IMessageService {
   edit(userId: string, messageId: string, text: string): Promise<MessageView>;
   /** Deletes for everyone. The sender can; so can a group admin in their group. */
   remove(userId: string, messageId: string): Promise<MessageView>;
+  /** An admin removes a message from any chat (after a report). */
+  adminRemove(messageId: string): Promise<MessageView>;
   /** Pass null to remove your reaction. */
   react(userId: string, messageId: string, emoji: ChatReaction | null): Promise<MessageView>;
   history(userId: string, conversationId: string, query: HistoryQueryDto): Promise<MessagePage>;

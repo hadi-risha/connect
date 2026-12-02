@@ -107,6 +107,27 @@ export class MessageService implements IMessageService {
     return this.publish(conv, deleted);
   }
 
+  async adminRemove(messageId: string): Promise<MessageView> {
+    const message = await this.findMessage(messageId);
+    const conv = await this.conversations.findById(message.conversationId.toString());
+    if (!conv) throw ApiError.notFound('Conversation not found');
+    if (message.type === MessageType.SYSTEM) {
+      throw ApiError.badRequest('This message cannot be deleted', 'NOT_DELETABLE');
+    }
+
+    const deleted = await this.messages.softDelete(messageId);
+    if (!deleted) throw ApiError.notFound('Message not found');
+    if (this.isLast(conv, deleted)) {
+      await this.conversations.setLastMessage(conv.id, {
+        ...conv.lastMessage!,
+        text: undefined,
+        deleted: true,
+      });
+      await this.broadcaster.broadcast(conv.id);
+    }
+    return this.publish(conv, deleted);
+  }
+
   async react(userId: string, messageId: string, emoji: ChatReaction | null): Promise<MessageView> {
     const message = await this.findMessage(messageId);
     const conv = await this.getAsMember(userId, message.conversationId.toString());

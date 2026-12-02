@@ -13,6 +13,8 @@ const chatReportSchema = new Schema<IChatReport>(
     details: { type: String, maxlength: 500 },
     status: { type: String, enum: Object.values(ReportStatus), default: ReportStatus.OPEN },
     resolutionNote: { type: String, maxlength: 500 },
+    reviewedBy: { type: Schema.Types.ObjectId, ref: 'User' },
+    reviewedAt: Date,
   },
   { timestamps: true }
 );
