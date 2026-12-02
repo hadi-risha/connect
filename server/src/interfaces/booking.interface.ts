@@ -13,6 +13,12 @@ export interface IBooking {
   status: BookingStatus;
   paymentStatus: PaymentStatus;
   attendance: AttendanceStatus;
+  /** Stripe PaymentIntent id */
+  paymentIntentId?: string;
+  paidAt?: Date;
+  refundedCents: number;
+  /** Time spent in the video call, filled in by the call room */
+  attendedSeconds: number;
   /** An unpaid booking keeps its seat only until this time */
   holdExpiresAt?: Date;
   cancelledBy?: CancellationBy;

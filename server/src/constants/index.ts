@@ -13,3 +13,5 @@ export * from './chatType.enum';
 export * from './otpPurpose.enum';
 export * from './sessionSort.enum';
 export * from './slotConflict.enum';
+export * from './refundTier.enum';
+export * from './bookingTab.enum';
