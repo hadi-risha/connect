@@ -1,6 +1,6 @@
-import { isValidObjectId } from 'mongoose';
 import { z } from 'zod';
 import { InstructorApplicationStatus, SessionCategory } from '../constants';
+import { objectId } from './common';
 
 export const instructorDetailsSchema = z.object({
   headline: z.string().trim().min(10, 'Headline is too short').max(100, 'Headline is too long'),
@@ -22,7 +22,7 @@ export const listApplicationsQuerySchema = z.object({
 });
 
 export const idParamSchema = z.object({
-  id: z.string().refine((v) => isValidObjectId(v), 'Invalid id'),
+  id: objectId,
 });
 
 export type InstructorDetailsDto = z.infer<typeof instructorDetailsSchema>;

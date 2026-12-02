@@ -1,27 +1,11 @@
 import { z } from 'zod';
-import { env } from '../config/env';
-
-const isValidTimezone = (tz: string) => {
-  try {
-    new Intl.DateTimeFormat('en', { timeZone: tz });
-    return true;
-  } catch {
-    return false;
-  }
-};
-
-const ownImageUrl = z
-  .string()
-  .url()
-  .refine((u) => u.startsWith(`${env.IMAGEKIT_URL_ENDPOINT.replace(/\/+$/, '')}/`), {
-    message: 'Image must be uploaded through Connect',
-  });
+import { ownImageUrl, timezone } from './common';
 
 export const updateProfileSchema = z
   .object({
     name: z.string().trim().min(2, 'Name is too short').max(60, 'Name is too long'),
     bio: z.string().trim().max(300, 'Bio can be at most 300 characters'),
-    timezone: z.string().refine(isValidTimezone, 'Unknown time zone'),
+    timezone,
     avatarUrl: ownImageUrl.nullable(), // null removes the picture
   })
   .partial()
