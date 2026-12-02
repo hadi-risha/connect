@@ -270,6 +270,24 @@ export class BookingRepository extends BaseRepository<IBooking> implements IBook
     return ids.map(String);
   }
 
+  findConfirmedForSlot(sessionId: string, startAt: Date): Promise<HydratedDocument<IBooking>[]> {
+    return this.model.find({ sessionId, startAt, status: BookingStatus.CONFIRMED }).exec();
+  }
+
+  findConfirmedForStudentSlot(
+    sessionId: string,
+    startAt: Date,
+    studentId: string
+  ): Promise<HydratedDocument<IBooking> | null> {
+    return this.model
+      .findOne({ sessionId, startAt, studentId, status: BookingStatus.CONFIRMED })
+      .exec();
+  }
+
+  async addAttendance(bookingId: string, seconds: number): Promise<void> {
+    await this.model.updateOne({ _id: bookingId }, { $inc: { attendedSeconds: seconds } }).exec();
+  }
+
   // ---- read models ----
 
   async listDetailed(params: ListBookingsParams): Promise<PaginatedResult<BookingRow>> {

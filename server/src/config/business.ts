@@ -16,7 +16,8 @@ export const BUSINESS = {
   MIN_DURATION_MINUTES: 30,
   MAX_DURATION_MINUTES: 240,
   DURATION_STEP_MINUTES: 15,
-  MAX_PARTICIPANTS: 20,
+  /** Students per group session. Video is peer-to-peer, so the call fits about 6 people. */
+  MAX_PARTICIPANTS: 5,
 
   MIN_PRICE_CENTS: 100,
   MAX_PRICE_CENTS: 50_000,
@@ -25,4 +26,9 @@ export const BUSINESS = {
   DEFAULT_BOOKING_WINDOW_DAYS: 60,
   MAX_BOOKING_WINDOW_DAYS: 180,
   MAX_SLOT_RANGE_DAYS: 31,
+
+  /** The video room opens this long before the session starts. */
+  CALL_OPENS_MINUTES_BEFORE: 10,
+  /** The instructor plus the students: everyone sends video to everyone else. */
+  CALL_MAX_PEERS: 6,
 } as const;

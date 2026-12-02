@@ -71,6 +71,17 @@ export interface IBookingRepository extends IBaseRepository<IBooking> {
   /** Students who have a confirmed or completed booking with this instructor. */
   findStudentIdsOf(instructorId: string): Promise<string[]>;
 
+  /** Confirmed bookings on one slot of a session (everyone who may be in that call). */
+  findConfirmedForSlot(sessionId: string, startAt: Date): Promise<HydratedDocument<IBooking>[]>;
+  /** The student's own confirmed booking for a slot, if any. */
+  findConfirmedForStudentSlot(
+    sessionId: string,
+    startAt: Date,
+    studentId: string
+  ): Promise<HydratedDocument<IBooking> | null>;
+  /** Adds time spent in the video call to a booking. */
+  addAttendance(bookingId: string, seconds: number): Promise<void>;
+
   // ---- read models ----
   listDetailed(params: ListBookingsParams): Promise<PaginatedResult<BookingRow>>;
   findDetailed(id: string): Promise<BookingRow | null>;

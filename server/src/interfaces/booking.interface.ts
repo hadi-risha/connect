@@ -1,4 +1,5 @@
 import type { Types } from 'mongoose';
+import type { CallWindow } from './call.interface';
 import type { AttendanceStatus, BookingStatus, CancellationBy, PaymentStatus } from '../constants';
 
 export interface IBooking {
@@ -57,6 +58,8 @@ export interface BookingView extends Omit<
   /** How many students are on this slot. Only a count, never who. Set for group sessions. */
   participantCount?: number;
   canCancel: boolean;
+  /** Set for upcoming confirmed bookings: when the video room is open */
+  call?: CallWindow;
   /** Present only while an unpaid booking can still be paid */
   clientSecret?: string;
 }
