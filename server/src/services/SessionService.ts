@@ -120,12 +120,22 @@ export class SessionService implements ISessionService {
       this.bookings.findUpcomingSessionIdsForStudent(viewer.id),
     ]);
 
-    return this.sessions.recommend({
+    const picks = await this.sessions.recommend({
       categories: booked.slice(0, TOP_CATEGORIES).map((c) => c.category),
       terms: searched,
       excludeIds: alreadyBooked,
       limit,
     });
+    if (picks.length >= limit) return picks;
+
+    // Not enough matches (or a brand new student): fill the rest with the newest sessions.
+    const filler = await this.sessions.recommend({
+      categories: [],
+      terms: [],
+      excludeIds: [...alreadyBooked, ...picks.map((s) => s._id)],
+      limit: limit - picks.length,
+    });
+    return [...picks, ...filler];
   }
 
   async getDetail(sessionId: string, viewer?: AuthUser): Promise<SessionDetail> {
