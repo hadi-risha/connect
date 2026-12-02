@@ -260,6 +260,16 @@ export class BookingRepository extends BaseRepository<IBooking> implements IBook
     return rows.map((r) => ({ category: r._id, count: r.count }));
   }
 
+  async findStudentIdsOf(instructorId: string): Promise<string[]> {
+    const ids = await this.model
+      .distinct('studentId', {
+        instructorId,
+        status: { $in: [BookingStatus.CONFIRMED, BookingStatus.COMPLETED] },
+      })
+      .exec();
+    return ids.map(String);
+  }
+
   // ---- read models ----
 
   async listDetailed(params: ListBookingsParams): Promise<PaginatedResult<BookingRow>> {

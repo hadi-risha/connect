@@ -33,4 +33,31 @@ export class UserRepository extends BaseRepository<IUser> implements IUserReposi
       .exec();
     return rows.map((r) => String(r._id));
   }
+
+  findByIds(ids: string[]): Promise<HydratedDocument<IUser>[]> {
+    return this.model.find({ _id: { $in: ids } }).exec();
+  }
+
+  searchActiveByName(
+    roles: Role[],
+    text: string,
+    limit: number,
+    onlyIds?: string[]
+  ): Promise<HydratedDocument<IUser>[]> {
+    const escaped = text.replace(/[.*+?^${}()|[\]\\]/g, (c) => `\\${c}`);
+    return this.model
+      .find({
+        role: { $in: roles },
+        isBlocked: false,
+        isVerified: true,
+        name: new RegExp(escaped, 'i'),
+        ...(onlyIds && { _id: { $in: onlyIds } }),
+      })
+      .limit(limit)
+      .exec();
+  }
+
+  async setLastSeen(userId: string, at: Date): Promise<void> {
+    await this.model.updateOne({ _id: userId }, { $set: { lastSeenAt: at } }).exec();
+  }
 }

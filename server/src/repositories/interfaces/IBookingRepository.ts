@@ -68,6 +68,9 @@ export interface IBookingRepository extends IBaseRepository<IBooking> {
   /** How many sessions the student booked per category (paid bookings only). */
   categoryCountsForStudent(studentId: string): Promise<CategoryCount[]>;
 
+  /** Students who have a confirmed or completed booking with this instructor. */
+  findStudentIdsOf(instructorId: string): Promise<string[]>;
+
   // ---- read models ----
   listDetailed(params: ListBookingsParams): Promise<PaginatedResult<BookingRow>>;
   findDetailed(id: string): Promise<BookingRow | null>;

@@ -10,5 +10,14 @@ export interface IUserRepository extends IBaseRepository<IUser> {
   findByIdWithPassword(id: string): Promise<HydratedDocument<IUser> | null>;
   /** Ids of verified, unblocked accounts that have one of these roles. */
   findActiveIdsByRoles(roles: Role[]): Promise<string[]>;
+  findByIds(ids: string[]): Promise<HydratedDocument<IUser>[]>;
+  /** Verified, unblocked accounts whose name contains the text, optionally limited to some ids. */
+  searchActiveByName(
+    roles: Role[],
+    text: string,
+    limit: number,
+    onlyIds?: string[]
+  ): Promise<HydratedDocument<IUser>[]>;
+  setLastSeen(userId: string, at: Date): Promise<void>;
   findByGoogleId(googleId: string): Promise<HydratedDocument<IUser> | null>;
 }
