@@ -17,3 +17,6 @@ Thumbs.db
 
 # vercel / local tooling
 .vercel/
+
+# graphify graph stays local
+graphify-out/
