@@ -22,6 +22,8 @@ import InstructorProfile from '@/pages/public/InstructorProfile';
 import StudentHome from '@/pages/student/StudentHome';
 import Book from '@/pages/student/Book';
 import Pay from '@/pages/student/Pay';
+import Bookings from '@/pages/common/Bookings';
+import CallRoom from '@/pages/common/CallRoom';
 import { NotFound, Unauthorized } from '@/pages/common/StatusPage';
 
 export default function App() {
@@ -47,6 +49,9 @@ export default function App() {
           </Route>
         </Route>
         <Route path="/auth/callback" element={<AuthCallback />} />
+        <Route element={<RequireAuth roles={[Role.STUDENT, Role.INSTRUCTOR]} />}>
+          <Route path="/call/:roomKey" element={<CallRoom />} />
+        </Route>
 
         <Route element={<PublicLayout />}>
           <Route path="/" element={<Landing />} />
@@ -60,6 +65,7 @@ export default function App() {
 
           <Route element={<RequireAuth roles={[Role.STUDENT]} />}>
             <Route path="/student/home" element={<StudentHome />} />
+            <Route path="/student/bookings" element={<Bookings />} />
             <Route path="/book/:sessionId" element={<Book />} />
             <Route path="/pay/:bookingId" element={<Pay />} />
           </Route>

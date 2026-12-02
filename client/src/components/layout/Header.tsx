@@ -7,7 +7,7 @@ import { LinkButton } from '@/components/ui/Button';
 import { useAppDispatch, useAppSelector } from '@/hooks/redux';
 import { logout } from '@/store/authSlice';
 
-const links = [
+const baseLinks = [
   { to: '/sessions', label: 'Browse sessions' },
   { to: '/how-it-works', label: 'How it works' },
 ];
@@ -24,6 +24,10 @@ export function Header() {
     setOpen(false);
     navigate('/');
   };
+
+  const links = user && user.role !== 'admin'
+    ? [...baseLinks, { to: `/${user.role}/bookings`, label: 'My bookings' }]
+    : baseLinks;
 
   const linkClass = ({ isActive }: { isActive: boolean }) =>
     `rounded-full px-4 py-2 text-sm font-medium transition ${
