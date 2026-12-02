@@ -37,6 +37,9 @@ const activeNow = (): QueryFilter<IBooking> => ({
   ],
 });
 
+/** Bookings that give a place in the call: confirmed, or completed a moment ago. */
+const ATTENDABLE: BookingStatus[] = [BookingStatus.CONFIRMED, BookingStatus.COMPLETED];
+
 const partyField = (party: BookingParty) => (party === 'student' ? 'studentId' : 'instructorId');
 
 const PAID: PaymentStatus[] = [
@@ -270,17 +273,17 @@ export class BookingRepository extends BaseRepository<IBooking> implements IBook
     return ids.map(String);
   }
 
-  findConfirmedForSlot(sessionId: string, startAt: Date): Promise<HydratedDocument<IBooking>[]> {
-    return this.model.find({ sessionId, startAt, status: BookingStatus.CONFIRMED }).exec();
+  findAttendableForSlot(sessionId: string, startAt: Date): Promise<HydratedDocument<IBooking>[]> {
+    return this.model.find({ sessionId, startAt, status: { $in: ATTENDABLE } }).exec();
   }
 
-  findConfirmedForStudentSlot(
+  findAttendableForStudentSlot(
     sessionId: string,
     startAt: Date,
     studentId: string
   ): Promise<HydratedDocument<IBooking> | null> {
     return this.model
-      .findOne({ sessionId, startAt, studentId, status: BookingStatus.CONFIRMED })
+      .findOne({ sessionId, startAt, studentId, status: { $in: ATTENDABLE } })
       .exec();
   }
 

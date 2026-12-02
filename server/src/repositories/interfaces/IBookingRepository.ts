@@ -71,10 +71,10 @@ export interface IBookingRepository extends IBaseRepository<IBooking> {
   /** Students who have a confirmed or completed booking with this instructor. */
   findStudentIdsOf(instructorId: string): Promise<string[]>;
 
-  /** Confirmed bookings on one slot of a session (everyone who may be in that call). */
-  findConfirmedForSlot(sessionId: string, startAt: Date): Promise<HydratedDocument<IBooking>[]>;
-  /** The student's own confirmed booking for a slot, if any. */
-  findConfirmedForStudentSlot(
+  /** Confirmed (or just completed) bookings on one slot: everyone who may be in that call. */
+  findAttendableForSlot(sessionId: string, startAt: Date): Promise<HydratedDocument<IBooking>[]>;
+  /** The student's own confirmed or completed booking for a slot, if any. */
+  findAttendableForStudentSlot(
     sessionId: string,
     startAt: Date,
     studentId: string

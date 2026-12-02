@@ -46,7 +46,9 @@ export function registerCallHandlers(
     const channel = roomChannel(access.roomKey);
 
     if (replacedSocketId) {
-      socket.nsp.to(replacedSocketId).emit('call:replaced');
+      socket.nsp.to(replacedSocketId).emit('call:replaced', {
+        reason: 'You joined this call from another tab or device',
+      });
       socket.nsp.in(replacedSocketId).socketsLeave(channel);
       socket.to(channel).emit('call:peer-left', { socketId: replacedSocketId, userId: me.id });
     }

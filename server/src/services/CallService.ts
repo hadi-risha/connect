@@ -90,14 +90,14 @@ export class CallService implements ICallService {
 
     if (session.instructorId.toString() === userId) {
       // the instructor may open the room only if somebody actually booked this time
-      const booked = await this.bookings.findConfirmedForSlot(session.id, parsed.startAt);
+      const booked = await this.bookings.findAttendableForSlot(session.id, parsed.startAt);
       if (booked.length === 0) {
         throw ApiError.notFound('Nobody has booked this time', 'ROOM_NOT_FOUND');
       }
       role = Role.INSTRUCTOR;
       endAt = booked[0].endAt;
     } else {
-      const booking = await this.bookings.findConfirmedForStudentSlot(
+      const booking = await this.bookings.findAttendableForStudentSlot(
         session.id,
         parsed.startAt,
         userId
