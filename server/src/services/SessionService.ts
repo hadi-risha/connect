@@ -65,7 +65,11 @@ export class SessionService implements ISessionService {
     await this.assertNoOwnOverlap(instructorId, dto, sessionId);
     await this.assertCompatibleWithBookings(session, dto);
 
-    Object.assign(session, dto, { availability: this.cleanAvailability(dto) });
+    // thumbnailUrl is set explicitly so leaving it out removes the picture
+    Object.assign(session, dto, {
+      thumbnailUrl: dto.thumbnailUrl,
+      availability: this.cleanAvailability(dto),
+    });
     await session.save();
     return this.detailOrThrow(sessionId);
   }
