@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { aiRouter } from './ai.routes';
 import { authRouter } from './auth.routes';
 import { adminRouter } from './admin.routes';
 import { bookingRouter } from './booking.routes';
@@ -23,4 +24,5 @@ apiRouter.use('/bookings', bookingRouter);
 apiRouter.use('/notifications', notificationRouter);
 apiRouter.use('/chat', chatRouter);
 apiRouter.use('/calls', callRouter);
+apiRouter.use('/ai', aiRouter);
 apiRouter.use('/admin', adminRouter);

@@ -31,6 +31,10 @@ import { DashboardRepository } from './repositories/DashboardRepository';
 import { AdminUserService } from './services/AdminUserService';
 import { DashboardService } from './services/DashboardService';
 import { ModerationService } from './services/ModerationService';
+import { GeminiClient } from './integrations/gemini.client';
+import { AiChatRepository } from './repositories/AiChatRepository';
+import { AiRatingRepository } from './repositories/AiRatingRepository';
+import { AiService } from './services/AiService';
 import { OtpRepository } from './repositories/OtpRepository';
 import { RefreshTokenRepository } from './repositories/RefreshTokenRepository';
 import { UserRepository } from './repositories/UserRepository';
@@ -150,6 +154,12 @@ const chatReportService = new ChatReportService(
 
 const callService = new CallService(bookingRepository, sessionRepository);
 
+const aiService = new AiService(
+  new AiChatRepository(),
+  new AiRatingRepository(),
+  new GeminiClient()
+);
+
 const dashboardService = new DashboardService(userRepository, new DashboardRepository());
 const adminUserService = new AdminUserService(
   userRepository,
@@ -179,6 +189,7 @@ export const container = {
   bookingService,
   callService,
   dashboardService,
+  aiService,
   adminUserService,
   moderationService,
   gateway,

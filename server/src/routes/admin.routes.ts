@@ -4,6 +4,7 @@ import { authenticate } from '../middlewares/authenticate';
 import { authorize } from '../middlewares/authorize';
 import { validateBody, validateParams } from '../middlewares/validate';
 import { idParamSchema, rejectApplicationSchema } from '../validators/instructor.validator';
+import { AiController } from '../controllers/AiController';
 import { AdminController } from '../controllers/AdminController';
 import { blockUserSchema, resolveReportSchema } from '../validators/admin.validator';
 import { AnnouncementController } from '../controllers/AnnouncementController';
@@ -23,6 +24,8 @@ const adminController = new AdminController(
   container.adminUserService,
   container.moderationService
 );
+
+const aiController = new AiController(container.aiService);
 
 export const adminRouter = Router();
 
@@ -88,3 +91,6 @@ adminRouter.post(
   validateBody(resolveReportSchema),
   adminController.resolveReport
 );
+
+// ratings people gave to the support assistant's answers
+adminRouter.get('/ai-ratings', aiController.adminRatings);
