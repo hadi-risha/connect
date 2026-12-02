@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { authRouter } from './auth.routes';
 import { adminRouter } from './admin.routes';
 import { instructorRouter } from './instructor.routes';
+import { sessionRouter } from './session.routes';
 import { userRouter } from './user.routes';
 
 export const apiRouter = Router();
@@ -13,4 +14,5 @@ apiRouter.get('/health', (_req, res) => {
 apiRouter.use('/auth', authRouter);
 apiRouter.use('/users', userRouter);
 apiRouter.use('/instructors', instructorRouter);
+apiRouter.use('/sessions', sessionRouter);
 apiRouter.use('/admin', adminRouter);

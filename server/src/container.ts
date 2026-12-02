@@ -5,6 +5,10 @@ import { UserService } from './services/UserService';
 import { InstructorApplicationRepository } from './repositories/InstructorApplicationRepository';
 import { InstructorProfileRepository } from './repositories/InstructorProfileRepository';
 import { InstructorService } from './services/InstructorService';
+import { BookingRepository } from './repositories/BookingRepository';
+import { SessionRepository } from './repositories/SessionRepository';
+import { SessionService } from './services/SessionService';
+import { SlotService } from './services/SlotService';
 import { OtpRepository } from './repositories/OtpRepository';
 import { RefreshTokenRepository } from './repositories/RefreshTokenRepository';
 import { UserRepository } from './repositories/UserRepository';
@@ -20,6 +24,9 @@ const refreshTokenRepository = new RefreshTokenRepository();
 
 const instructorApplicationRepository = new InstructorApplicationRepository();
 const instructorProfileRepository = new InstructorProfileRepository();
+
+const sessionRepository = new SessionRepository();
+const bookingRepository = new BookingRepository();
 
 const emailService = new EmailService();
 const googleService = new GoogleOAuthService();
@@ -40,10 +47,17 @@ const instructorService = new InstructorService(
   instructorProfileRepository
 );
 
+const slotService = new SlotService(bookingRepository);
+const sessionService = new SessionService(sessionRepository, bookingRepository, slotService);
+
 export const container = {
   userRepository,
   authService,
   userService,
   instructorService,
+  sessionService,
+  slotService,
+  bookingRepository,
+  sessionRepository,
   googleService,
 };
