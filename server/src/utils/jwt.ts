@@ -1,7 +1,7 @@
 import jwt, { type SignOptions } from 'jsonwebtoken';
 import { env } from '../config/env';
 import { ApiError } from '../common/errors/ApiError';
-import { Role } from '../constants';
+import type { Role } from '../constants';
 import type { AccessTokenPayload } from '../interfaces/auth.interface';
 
 export const signAccessToken = (payload: AccessTokenPayload): string =>
