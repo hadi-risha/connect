@@ -1,9 +1,10 @@
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { useAppDispatch } from '@/hooks/redux';
 import { bootSession } from '@/store/authSlice';
 import { Role } from '@/types/api';
+import { FullPageSpinner } from '@/components/ui/Spinner';
 import { GuestOnly, RequireAuth } from '@/routes/guards';
 import { PublicLayout } from '@/components/layout/PublicLayout';
 import { AuthLayout } from '@/components/layout/AuthLayout';
@@ -14,33 +15,33 @@ import Verify from '@/pages/public/Verify';
 import ForgotPassword from '@/pages/public/ForgotPassword';
 import ResetPassword from '@/pages/public/ResetPassword';
 import AuthCallback from '@/pages/public/AuthCallback';
-import HowItWorks from '@/pages/public/HowItWorks';
-import Sessions from '@/pages/public/Sessions';
-import SessionDetail from '@/pages/public/SessionDetail';
-import InstructorProfile from '@/pages/public/InstructorProfile';
-import StudentHome from '@/pages/student/StudentHome';
-import Book from '@/pages/student/Book';
-import Pay from '@/pages/student/Pay';
-import Bookings from '@/pages/common/Bookings';
-import CallRoom from '@/pages/common/CallRoom';
-import Chat from '@/pages/common/Chat';
-import JoinGroup from '@/pages/common/JoinGroup';
-import Notifications from '@/pages/common/Notifications';
-import Apply from '@/pages/student/Apply';
-import InstructorHome from '@/pages/instructor/InstructorHome';
-import MySessions from '@/pages/instructor/MySessions';
-import SessionForm from '@/pages/instructor/SessionForm';
-import Students from '@/pages/instructor/Students';
-import Earnings from '@/pages/instructor/Earnings';
-import InstructorProfileEdit from '@/pages/instructor/Profile';
+const HowItWorks = lazy(() => import('@/pages/public/HowItWorks'));
+const Sessions = lazy(() => import('@/pages/public/Sessions'));
+const SessionDetail = lazy(() => import('@/pages/public/SessionDetail'));
+const InstructorProfile = lazy(() => import('@/pages/public/InstructorProfile'));
+const StudentHome = lazy(() => import('@/pages/student/StudentHome'));
+const Book = lazy(() => import('@/pages/student/Book'));
+const Pay = lazy(() => import('@/pages/student/Pay'));
+const Bookings = lazy(() => import('@/pages/common/Bookings'));
+const CallRoom = lazy(() => import('@/pages/common/CallRoom'));
+const Chat = lazy(() => import('@/pages/common/Chat'));
+const JoinGroup = lazy(() => import('@/pages/common/JoinGroup'));
+const Notifications = lazy(() => import('@/pages/common/Notifications'));
+const Apply = lazy(() => import('@/pages/student/Apply'));
+const InstructorHome = lazy(() => import('@/pages/instructor/InstructorHome'));
+const MySessions = lazy(() => import('@/pages/instructor/MySessions'));
+const SessionForm = lazy(() => import('@/pages/instructor/SessionForm'));
+const Students = lazy(() => import('@/pages/instructor/Students'));
+const Earnings = lazy(() => import('@/pages/instructor/Earnings'));
+const InstructorProfileEdit = lazy(() => import('@/pages/instructor/Profile'));
 import { AdminShell } from '@/components/layout/AdminShell';
-import AdminDashboard from '@/pages/admin/Dashboard';
-import AdminApplications from '@/pages/admin/Applications';
-import AdminUsers from '@/pages/admin/Users';
-import AdminReports from '@/pages/admin/Reports';
-import AdminAnnouncements from '@/pages/admin/Announcements';
-import AdminAiRatings from '@/pages/admin/AiRatings';
-import Assistant from '@/pages/common/Assistant';
+const AdminDashboard = lazy(() => import('@/pages/admin/Dashboard'));
+const AdminApplications = lazy(() => import('@/pages/admin/Applications'));
+const AdminUsers = lazy(() => import('@/pages/admin/Users'));
+const AdminReports = lazy(() => import('@/pages/admin/Reports'));
+const AdminAnnouncements = lazy(() => import('@/pages/admin/Announcements'));
+const AdminAiRatings = lazy(() => import('@/pages/admin/AiRatings'));
+const Assistant = lazy(() => import('@/pages/common/Assistant'));
 import { LiveUpdates } from '@/components/layout/LiveUpdates';
 import { NotFound, Unauthorized } from '@/pages/common/StatusPage';
 
@@ -57,6 +58,7 @@ export default function App() {
         toastOptions={{ duration: 3500, style: { background: '#051e30', color: '#fff', borderRadius: '14px' } }}
       />
       <LiveUpdates />
+      <Suspense fallback={<FullPageSpinner />}>
       <Routes>
         <Route element={<GuestOnly />}>
           <Route element={<AuthLayout />}>
@@ -121,6 +123,7 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
+      </Suspense>
     </>
   );
 }

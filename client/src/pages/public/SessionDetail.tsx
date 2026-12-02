@@ -70,8 +70,8 @@ export default function SessionDetail() {
         <Link to={`/sessions?category=${encodeURIComponent(s.category)}`} className="hover:text-ink">{s.category}</Link>
       </nav>
 
-      <div className="mt-6 grid gap-10 lg:grid-cols-[1fr_380px]">
-        <article>
+      <div className="mt-6 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <article className="min-w-0">
           <div className="relative flex aspect-[21/9] items-end overflow-hidden rounded-3xl p-6" style={{ background: categoryGradient(s.category) }}>
             {s.thumbnailUrl ? <img src={s.thumbnailUrl} alt="" className="absolute inset-0 size-full object-cover" /> : null}
             <span className="relative rounded-full bg-black/40 px-3 py-1 text-xs font-medium text-white backdrop-blur">{s.category}</span>
@@ -97,7 +97,7 @@ export default function SessionDetail() {
           </Link>
         </article>
 
-        <aside className="lg:sticky lg:top-24 lg:self-start">
+        <aside className="min-w-0 lg:sticky lg:top-24 lg:self-start">
           <div className="rounded-3xl border border-line bg-surface p-6 shadow-card">
             <p className="text-3xl font-semibold text-ink">{money(s.priceCents, s.currency)} <span className="text-sm font-normal text-muted">per seat</span></p>
 
