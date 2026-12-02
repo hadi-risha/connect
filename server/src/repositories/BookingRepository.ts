@@ -224,7 +224,9 @@ export class BookingRepository extends BaseRepository<IBooking> implements IBook
       },
     ];
     const res = await this.model
-      .updateMany({ status: BookingStatus.CONFIRMED, endAt: { $lte: new Date() } }, pipeline)
+      .updateMany({ status: BookingStatus.CONFIRMED, endAt: { $lte: new Date() } }, pipeline, {
+        updatePipeline: true,
+      })
       .exec();
     return res.modifiedCount;
   }
