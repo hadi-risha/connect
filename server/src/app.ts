@@ -6,6 +6,7 @@ import cookieParser from 'cookie-parser';
 import rateLimit from 'express-rate-limit';
 import { env, isProd } from './config/env';
 import { apiRouter } from './routes';
+import { webhookRouter } from './routes/webhook.routes';
 import { errorHandler, notFoundHandler } from './middlewares/errorHandler';
 
 export function createApp() {
@@ -18,8 +19,10 @@ export function createApp() {
   app.use(morgan(isProd ? 'combined' : 'dev'));
   app.use(rateLimit({ windowMs: 15 * 60 * 1000, limit: 300, standardHeaders: true }));
 
-  // The Stripe webhook needs the raw body, so it will be mounted before this
-  // when payments are added.
+  // Stripe needs the raw request body to check its signature, so this is mounted
+  // before express.json() parses (and changes) the body.
+  app.use('/api/webhooks', webhookRouter);
+
   app.use(express.json({ limit: '1mb' }));
   app.use(cookieParser());
 

@@ -2,6 +2,7 @@ import http from 'http';
 import { env } from './config/env';
 import { createApp } from './app';
 import { container } from './container';
+import { startBookingMaintenance } from './jobs/bookingMaintenance.job';
 import { seedAdmin } from './database/seedAdmin';
 import { connectDatabase, disconnectDatabase } from './database/mongoose';
 import { logger } from './common/utils/logger';
@@ -9,6 +10,8 @@ import { logger } from './common/utils/logger';
 async function bootstrap() {
   await connectDatabase();
   await seedAdmin(container.userRepository);
+
+  const stopMaintenance = startBookingMaintenance(container.bookingService);
 
   const app = createApp();
   const server = http.createServer(app);
@@ -19,6 +22,7 @@ async function bootstrap() {
 
   const shutdown = async (signal: string) => {
     logger.info(`${signal} received, shutting down`);
+    stopMaintenance();
     server.close(async () => {
       await disconnectDatabase();
       process.exit(0);
