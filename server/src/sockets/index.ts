@@ -1,16 +1,16 @@
 import type { Server as HttpServer } from 'http';
 import { Server, type Socket } from 'socket.io';
-import type { ZodType } from 'zod';
-import { ZodError } from 'zod';
 import { ApiError } from '../common/errors/ApiError';
-import { logger } from '../common/utils/logger';
 import { env } from '../config/env';
 import { presenceRoom, userRoom, type SocketGateway } from '../integrations/realtime.gateway';
 import type { AuthUser } from '../interfaces/auth.interface';
 import type { IConversationRepository } from '../repositories/interfaces/IConversationRepository';
 import type { IUserRepository } from '../repositories/interfaces/IUserRepository';
+import type { ICallService } from '../services/interfaces/ICallService';
 import type { IMessageService } from '../services/interfaces/IMessageService';
 import { verifyAccessToken } from '../utils/jwt';
+import { registerCallHandlers } from './call.handlers';
+import { makeOn } from './helpers';
 import {
   conversationIdSchema,
   editMessageSchema,
@@ -24,30 +24,13 @@ import {
 interface SocketDeps {
   gateway: SocketGateway;
   messages: IMessageService;
+  calls: ICallService;
   users: IUserRepository;
   conversations: IConversationRepository;
 }
 
-interface Ack {
-  (response: { ok: boolean; data?: unknown; message?: string; code?: string }): void;
-}
-
 const SEND_LIMIT = 15; // messages
 const SEND_WINDOW_MS = 10_000;
-
-/** Turns any error into the answer the client gets for a failed action. */
-function errorAck(err: unknown) {
-  if (err instanceof ZodError) {
-    return {
-      ok: false,
-      code: 'VALIDATION_ERROR',
-      message: err.issues[0]?.message ?? 'Invalid data',
-    };
-  }
-  if (err instanceof ApiError) return { ok: false, code: err.code, message: err.message };
-  logger.error('Socket handler failed', err);
-  return { ok: false, code: 'INTERNAL_ERROR', message: 'Something went wrong' };
-}
 
 export function initSocketServer(httpServer: HttpServer, deps: SocketDeps): Server {
   const io = new Server(httpServer, {
@@ -79,17 +62,9 @@ export function initSocketServer(httpServer: HttpServer, deps: SocketDeps): Serv
 
     if (deps.gateway.connected(me.id)) deps.gateway.broadcastPresence(me.id, true);
 
-    /** Runs a handler with validation and a uniform {ok, data | message} answer. */
-    const on = <T>(event: string, schema: ZodType<T>, run: (data: T) => Promise<unknown>) => {
-      socket.on(event, async (raw: unknown, ack?: Ack) => {
-        try {
-          const data = await run(schema.parse(raw));
-          ack?.({ ok: true, data });
-        } catch (err) {
-          ack?.(errorAck(err));
-        }
-      });
-    };
+    const on = makeOn(socket);
+
+    registerCallHandlers(socket, { calls: deps.calls, users: deps.users });
 
     let sentAt: number[] = [];
     on('message:send', sendMessageSchema, async (dto) => {
