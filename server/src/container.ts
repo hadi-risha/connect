@@ -80,7 +80,12 @@ const instructorService = new InstructorService(
 );
 
 const slotService = new SlotService(bookingRepository);
-const sessionService = new SessionService(sessionRepository, bookingRepository, slotService);
+const sessionService = new SessionService(
+  sessionRepository,
+  bookingRepository,
+  slotService,
+  searchHistoryRepository
+);
 
 const bookingService = new BookingService(
   bookingRepository,

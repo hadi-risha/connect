@@ -71,6 +71,10 @@ export const browseSessionsQuerySchema = z
     { message: 'Minimum price is higher than the maximum', path: ['minPriceCents'] }
   );
 
+export const recommendedQuerySchema = z.object({
+  limit: z.coerce.number().int().min(1).max(20).default(8),
+});
+
 export const mySessionsQuerySchema = z.object({
   status: z.enum(SessionStatus).optional(),
   ...pagination,

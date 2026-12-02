@@ -27,6 +27,8 @@ export interface ISessionService {
     query: BrowseSessionsQueryDto,
     viewer?: AuthUser
   ): Promise<PaginatedResult<SessionListItem>>;
+  /** Sessions picked from what this student booked and searched for. */
+  recommended(viewer: AuthUser, limit: number): Promise<SessionListItem[]>;
   getDetail(sessionId: string, viewer?: AuthUser): Promise<SessionDetail>;
   getSlots(sessionId: string, range: SlotsQueryDto, viewer?: AuthUser): Promise<SessionSlot[]>;
   categories(): Promise<CategoryCount[]>;

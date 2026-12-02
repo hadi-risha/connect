@@ -17,6 +17,9 @@ export const sessionRouter = Router();
 sessionRouter.get('/', optionalAuthenticate, controller.browse);
 sessionRouter.get('/categories', controller.categories);
 
+// personal picks for a student (before /:id)
+sessionRouter.get('/recommended', authenticate, authorize(Role.STUDENT), controller.recommended);
+
 // instructor's own sessions (declared before /:id)
 sessionRouter.get('/mine', ...instructorOnly, controller.mine);
 sessionRouter.post('/', ...instructorOnly, validateBody(sessionBodySchema), controller.create);

@@ -3,6 +3,7 @@ import type { ISessionService } from '../services/interfaces/ISessionService';
 import {
   browseSessionsQuerySchema,
   mySessionsQuerySchema,
+  recommendedQuerySchema,
   slotsQuerySchema,
 } from '../validators/session.validator';
 
@@ -12,6 +13,14 @@ export class SessionController {
   browse = async (req: Request, res: Response) => {
     const query = browseSessionsQuerySchema.parse(req.query);
     res.json({ success: true, data: await this.sessions.browse(query, req.user) });
+  };
+
+  recommended = async (req: Request, res: Response) => {
+    const { limit } = recommendedQuerySchema.parse(req.query);
+    res.json({
+      success: true,
+      data: { sessions: await this.sessions.recommended(req.user!, limit) },
+    });
   };
 
   categories = async (_req: Request, res: Response) => {

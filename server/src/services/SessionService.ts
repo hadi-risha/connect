@@ -1,5 +1,6 @@
 import { Types, type HydratedDocument } from 'mongoose';
 import { ApiError } from '../common/errors/ApiError';
+import { logger } from '../common/utils/logger';
 import { BUSINESS } from '../config/business';
 import { Role, SessionCategory, SessionStatus } from '../constants';
 import type { AuthUser } from '../interfaces/auth.interface';
@@ -12,6 +13,7 @@ import type {
   SessionSlot,
 } from '../interfaces/session.interface';
 import type { IBookingRepository } from '../repositories/interfaces/IBookingRepository';
+import type { ISearchHistoryRepository } from '../repositories/interfaces/ISearchHistoryRepository';
 import type { ISessionRepository } from '../repositories/interfaces/ISessionRepository';
 import { weeklySlotsOverlap } from '../utils/availability';
 import { formatTime12, utcToLocal, WEEKDAY_NAMES } from '../utils/time';
@@ -24,11 +26,15 @@ import type {
 import type { ISessionService } from './interfaces/ISessionService';
 import type { ISlotService } from './interfaces/ISlotService';
 
+const RECENT_SEARCHES = 5;
+const TOP_CATEGORIES = 3;
+
 export class SessionService implements ISessionService {
   constructor(
     private readonly sessions: ISessionRepository,
     private readonly bookings: IBookingRepository,
-    private readonly slots: ISlotService
+    private readonly slots: ISlotService,
+    private readonly searches: ISearchHistoryRepository
   ) {}
 
   // ---- instructor ----
@@ -96,7 +102,30 @@ export class SessionService implements ISessionService {
     if (viewer?.role === Role.STUDENT && query.hideBooked && !query.q) {
       excludeIds = await this.bookings.findUpcomingSessionIdsForStudent(viewer.id);
     }
+    // Remember what students look for. It feeds their recommendations, and a failure here
+    // must never break the search itself.
+    if (viewer?.role === Role.STUDENT && query.q && query.page === 1) {
+      this.searches
+        .record(viewer.id, query.q)
+        .catch((err) => logger.warn(`Could not save search: ${String(err)}`));
+    }
+
     return this.sessions.browse({ ...query, excludeIds });
+  }
+
+  async recommended(viewer: AuthUser, limit: number): Promise<SessionListItem[]> {
+    const [booked, searched, alreadyBooked] = await Promise.all([
+      this.bookings.categoryCountsForStudent(viewer.id),
+      this.searches.recent(viewer.id, RECENT_SEARCHES),
+      this.bookings.findUpcomingSessionIdsForStudent(viewer.id),
+    ]);
+
+    return this.sessions.recommend({
+      categories: booked.slice(0, TOP_CATEGORIES).map((c) => c.category),
+      terms: searched,
+      excludeIds: alreadyBooked,
+      limit,
+    });
   }
 
   async getDetail(sessionId: string, viewer?: AuthUser): Promise<SessionDetail> {
