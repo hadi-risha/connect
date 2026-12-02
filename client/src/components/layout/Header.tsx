@@ -44,6 +44,7 @@ export function Header() {
   const links = !user ? baseLinks
     : user.role === 'student' ? [...baseLinks, { to: '/student/bookings', label: 'My bookings' }, ...(user.instructorApproved ? [] : [{ to: '/student/apply', label: 'Teach' }])]
     : user.role === 'instructor' ? [{ to: '/instructor/sessions', label: 'Sessions' }, { to: '/instructor/bookings', label: 'Bookings' }, { to: '/instructor/students', label: 'Students' }, { to: '/instructor/earnings', label: 'Earnings' }, { to: '/instructor/profile', label: 'Profile' }]
+    : user.role === 'admin' ? [{ to: '/admin/home', label: 'Admin' }]
     : baseLinks;
 
   const linkClass = ({ isActive }: { isActive: boolean }) =>

@@ -14,7 +14,6 @@ import Verify from '@/pages/public/Verify';
 import ForgotPassword from '@/pages/public/ForgotPassword';
 import ResetPassword from '@/pages/public/ResetPassword';
 import AuthCallback from '@/pages/public/AuthCallback';
-import Welcome from '@/pages/common/Welcome';
 import HowItWorks from '@/pages/public/HowItWorks';
 import Sessions from '@/pages/public/Sessions';
 import SessionDetail from '@/pages/public/SessionDetail';
@@ -34,6 +33,13 @@ import SessionForm from '@/pages/instructor/SessionForm';
 import Students from '@/pages/instructor/Students';
 import Earnings from '@/pages/instructor/Earnings';
 import InstructorProfileEdit from '@/pages/instructor/Profile';
+import { AdminShell } from '@/components/layout/AdminShell';
+import AdminDashboard from '@/pages/admin/Dashboard';
+import AdminApplications from '@/pages/admin/Applications';
+import AdminUsers from '@/pages/admin/Users';
+import AdminReports from '@/pages/admin/Reports';
+import AdminAnnouncements from '@/pages/admin/Announcements';
+import AdminAiRatings from '@/pages/admin/AiRatings';
 import { LiveUpdates } from '@/components/layout/LiveUpdates';
 import { NotFound, Unauthorized } from '@/pages/common/StatusPage';
 
@@ -99,7 +105,14 @@ export default function App() {
             <Route path="/instructor/profile" element={<InstructorProfileEdit />} />
           </Route>
           <Route element={<RequireAuth roles={[Role.ADMIN]} />}>
-            <Route path="/admin/home" element={<Welcome />} />
+            <Route element={<AdminShell />}>
+              <Route path="/admin/home" element={<AdminDashboard />} />
+              <Route path="/admin/applications" element={<AdminApplications />} />
+              <Route path="/admin/users" element={<AdminUsers />} />
+              <Route path="/admin/reports" element={<AdminReports />} />
+              <Route path="/admin/announcements" element={<AdminAnnouncements />} />
+              <Route path="/admin/ai-ratings" element={<AdminAiRatings />} />
+            </Route>
           </Route>
 
           <Route path="*" element={<NotFound />} />
