@@ -1,5 +1,7 @@
 import { EmailService } from './integrations/email.service';
 import { GoogleOAuthService } from './integrations/google.service';
+import { ImageKitService } from './integrations/imagekit.service';
+import { UserService } from './services/UserService';
 import { OtpRepository } from './repositories/OtpRepository';
 import { RefreshTokenRepository } from './repositories/RefreshTokenRepository';
 import { UserRepository } from './repositories/UserRepository';
@@ -15,6 +17,7 @@ const refreshTokenRepository = new RefreshTokenRepository();
 
 const emailService = new EmailService();
 const googleService = new GoogleOAuthService();
+const imageKitService = new ImageKitService();
 
 const authService = new AuthService(
   userRepository,
@@ -23,8 +26,11 @@ const authService = new AuthService(
   emailService
 );
 
+const userService = new UserService(userRepository, refreshTokenRepository, imageKitService);
+
 export const container = {
   userRepository,
   authService,
+  userService,
   googleService,
 };
