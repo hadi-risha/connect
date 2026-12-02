@@ -34,4 +34,15 @@ export interface Booking {
   participantCount?: number;
   canCancel: boolean;
   clientSecret?: string;
+  /** Upcoming confirmed bookings: when the video room is open */
+  call?: { roomKey: string; opensAt: string; closesAt: string; canJoinNow: boolean };
 }
+
+export interface RefundDecision {
+  tier: 'full' | 'partial' | 'none';
+  percent: number;
+  refundCents: number;
+  retainedCents: number;
+}
+
+export type BookingTab = 'upcoming' | 'pending' | 'completed' | 'cancelled';
