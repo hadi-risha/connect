@@ -16,6 +16,7 @@ import { AnnouncementRepository } from './repositories/AnnouncementRepository';
 import { NotificationRepository } from './repositories/NotificationRepository';
 import { SearchHistoryRepository } from './repositories/SearchHistoryRepository';
 import { AnnouncementService } from './services/AnnouncementService';
+import { ReminderService } from './services/ReminderService';
 import { NotificationService } from './services/NotificationService';
 import { OtpRepository } from './repositories/OtpRepository';
 import { RefreshTokenRepository } from './repositories/RefreshTokenRepository';
@@ -91,6 +92,12 @@ const bookingService = new BookingService(
   notificationService
 );
 
+const reminderService = new ReminderService(
+  bookingRepository,
+  sessionRepository,
+  notificationService
+);
+
 export const container = {
   userRepository,
   authService,
@@ -100,6 +107,7 @@ export const container = {
   slotService,
   paymentService,
   bookingService,
+  reminderService,
   notificationService,
   announcementService,
   notificationRepository,

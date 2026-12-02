@@ -2,7 +2,7 @@ import http from 'http';
 import { env } from './config/env';
 import { createApp } from './app';
 import { container } from './container';
-import { startBookingMaintenance } from './jobs/bookingMaintenance.job';
+import { startScheduler } from './jobs/scheduler';
 import { seedAdmin } from './database/seedAdmin';
 import { connectDatabase, disconnectDatabase } from './database/mongoose';
 import { logger } from './common/utils/logger';
@@ -11,7 +11,10 @@ async function bootstrap() {
   await connectDatabase();
   await seedAdmin(container.userRepository);
 
-  const stopMaintenance = startBookingMaintenance(container.bookingService);
+  const stopMaintenance = startScheduler({
+    bookings: container.bookingService,
+    reminders: container.reminderService,
+  });
 
   const app = createApp();
   const server = http.createServer(app);
