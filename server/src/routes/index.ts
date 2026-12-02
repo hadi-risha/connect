@@ -3,6 +3,7 @@ import { authRouter } from './auth.routes';
 import { adminRouter } from './admin.routes';
 import { bookingRouter } from './booking.routes';
 import { instructorRouter } from './instructor.routes';
+import { notificationRouter } from './notification.routes';
 import { sessionRouter } from './session.routes';
 import { userRouter } from './user.routes';
 
@@ -17,4 +18,5 @@ apiRouter.use('/users', userRouter);
 apiRouter.use('/instructors', instructorRouter);
 apiRouter.use('/sessions', sessionRouter);
 apiRouter.use('/bookings', bookingRouter);
+apiRouter.use('/notifications', notificationRouter);
 apiRouter.use('/admin', adminRouter);

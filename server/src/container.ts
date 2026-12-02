@@ -15,6 +15,7 @@ import { LockRepository } from './repositories/LockRepository';
 import { AnnouncementRepository } from './repositories/AnnouncementRepository';
 import { NotificationRepository } from './repositories/NotificationRepository';
 import { SearchHistoryRepository } from './repositories/SearchHistoryRepository';
+import { AnnouncementService } from './services/AnnouncementService';
 import { NotificationService } from './services/NotificationService';
 import { OtpRepository } from './repositories/OtpRepository';
 import { RefreshTokenRepository } from './repositories/RefreshTokenRepository';
@@ -48,6 +49,12 @@ const notificationService = new NotificationService(
   notificationRepository,
   userRepository,
   emailService
+);
+
+const announcementService = new AnnouncementService(
+  announcementRepository,
+  notificationRepository,
+  userRepository
 );
 
 const authService = new AuthService(
@@ -94,6 +101,7 @@ export const container = {
   paymentService,
   bookingService,
   notificationService,
+  announcementService,
   notificationRepository,
   announcementRepository,
   searchHistoryRepository,
