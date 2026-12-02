@@ -12,7 +12,7 @@ export interface IRealtimeGateway {
   disconnectUser(userId: string): void;
 }
 
-const userRoom = (userId: string) => `user:${userId}`;
+export const userRoom = (userId: string) => `user:${userId}`;
 export const presenceRoom = (userId: string) => `presence:${userId}`;
 
 /**
@@ -46,10 +46,6 @@ export class SocketGateway implements IRealtimeGateway {
   }
 
   // ---- used by the socket server only ----
-
-  joinUserRoom(socketId: string, userId: string) {
-    this.io?.in(socketId).socketsJoin(userRoom(userId));
-  }
 
   /** Returns true when this was the user's first open connection (they just came online). */
   connected(userId: string): boolean {

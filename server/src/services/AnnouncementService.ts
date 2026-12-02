@@ -1,6 +1,7 @@
 import { Types } from 'mongoose';
 import { ApiError } from '../common/errors/ApiError';
 import { NotificationAudience, NotificationType, Role } from '../constants';
+import type { IRealtimeGateway } from '../integrations/realtime.gateway';
 import type { IAnnouncement } from '../interfaces/notification.interface';
 import type { PaginatedResult } from '../interfaces/pagination.interface';
 import type { IAnnouncementRepository } from '../repositories/interfaces/IAnnouncementRepository';
@@ -22,7 +23,8 @@ export class AnnouncementService implements IAnnouncementService {
   constructor(
     private readonly announcements: IAnnouncementRepository,
     private readonly notifications: INotificationRepository,
-    private readonly users: IUserRepository
+    private readonly users: IUserRepository,
+    private readonly realtime: IRealtimeGateway
   ) {}
 
   async create(adminId: string, dto: CreateAnnouncementDto): Promise<IAnnouncement> {
@@ -34,6 +36,12 @@ export class AnnouncementService implements IAnnouncementService {
 
     const recipients = await this.users.findActiveIdsByRoles(ROLES_FOR[dto.audience]);
     const sent = await this.notifications.insertForAnnouncement(recipients, announcement.id, {
+      type: NotificationType.SYSTEM_ANNOUNCEMENT,
+      title: dto.title,
+      message: dto.message,
+    });
+
+    this.realtime.emitToUsers(recipients, 'notification:new', {
       type: NotificationType.SYSTEM_ANNOUNCEMENT,
       title: dto.title,
       message: dto.message,

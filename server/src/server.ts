@@ -3,6 +3,7 @@ import { env } from './config/env';
 import { createApp } from './app';
 import { container } from './container';
 import { startScheduler } from './jobs/scheduler';
+import { initSocketServer } from './sockets';
 import { seedAdmin } from './database/seedAdmin';
 import { connectDatabase, disconnectDatabase } from './database/mongoose';
 import { logger } from './common/utils/logger';
@@ -18,6 +19,12 @@ async function bootstrap() {
 
   const app = createApp();
   const server = http.createServer(app);
+  const io = initSocketServer(server, {
+    gateway: container.gateway,
+    messages: container.messageService,
+    users: container.userRepository,
+    conversations: container.conversationRepository,
+  });
 
   server.listen(env.PORT, () => {
     logger.info(`Server running on http://localhost:${env.PORT}`);
@@ -26,6 +33,7 @@ async function bootstrap() {
   const shutdown = async (signal: string) => {
     logger.info(`${signal} received, shutting down`);
     stopMaintenance();
+    void io.close();
     server.close(async () => {
       await disconnectDatabase();
       process.exit(0);

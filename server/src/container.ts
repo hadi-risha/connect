@@ -18,6 +18,14 @@ import { SearchHistoryRepository } from './repositories/SearchHistoryRepository'
 import { AnnouncementService } from './services/AnnouncementService';
 import { ReminderService } from './services/ReminderService';
 import { NotificationService } from './services/NotificationService';
+import { SocketGateway } from './integrations/realtime.gateway';
+import { ChatReportRepository } from './repositories/ChatReportRepository';
+import { ConversationRepository } from './repositories/ConversationRepository';
+import { MessageRepository } from './repositories/MessageRepository';
+import { ChatReportService } from './services/ChatReportService';
+import { ConversationBroadcaster } from './services/ConversationBroadcaster';
+import { ConversationService } from './services/ConversationService';
+import { MessageService } from './services/MessageService';
 import { OtpRepository } from './repositories/OtpRepository';
 import { RefreshTokenRepository } from './repositories/RefreshTokenRepository';
 import { UserRepository } from './repositories/UserRepository';
@@ -37,11 +45,15 @@ const instructorProfileRepository = new InstructorProfileRepository();
 const sessionRepository = new SessionRepository();
 const bookingRepository = new BookingRepository();
 const lockRepository = new LockRepository();
+const conversationRepository = new ConversationRepository();
+const messageRepository = new MessageRepository();
+const chatReportRepository = new ChatReportRepository();
 const notificationRepository = new NotificationRepository();
 const announcementRepository = new AnnouncementRepository();
 const searchHistoryRepository = new SearchHistoryRepository();
 
 const emailService = new EmailService();
+const gateway = new SocketGateway();
 const googleService = new GoogleOAuthService();
 const imageKitService = new ImageKitService();
 const paymentService = new StripePaymentService();
@@ -49,13 +61,15 @@ const paymentService = new StripePaymentService();
 const notificationService = new NotificationService(
   notificationRepository,
   userRepository,
-  emailService
+  emailService,
+  gateway
 );
 
 const announcementService = new AnnouncementService(
   announcementRepository,
   notificationRepository,
-  userRepository
+  userRepository,
+  gateway
 );
 
 const authService = new AuthService(
@@ -103,6 +117,32 @@ const reminderService = new ReminderService(
   notificationService
 );
 
+const conversationBroadcaster = new ConversationBroadcaster(
+  conversationRepository,
+  userRepository,
+  gateway
+);
+const conversationService = new ConversationService(
+  conversationRepository,
+  messageRepository,
+  userRepository,
+  bookingRepository,
+  gateway,
+  conversationBroadcaster
+);
+const messageService = new MessageService(
+  conversationRepository,
+  messageRepository,
+  userRepository,
+  gateway,
+  conversationBroadcaster
+);
+const chatReportService = new ChatReportService(
+  chatReportRepository,
+  conversationRepository,
+  messageRepository
+);
+
 export const container = {
   userRepository,
   authService,
@@ -112,6 +152,11 @@ export const container = {
   slotService,
   paymentService,
   bookingService,
+  gateway,
+  conversationService,
+  messageService,
+  chatReportService,
+  conversationRepository,
   reminderService,
   notificationService,
   announcementService,
