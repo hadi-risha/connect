@@ -27,6 +27,10 @@ import { ConversationBroadcaster } from './services/ConversationBroadcaster';
 import { ConversationService } from './services/ConversationService';
 import { MessageService } from './services/MessageService';
 import { CallService } from './services/CallService';
+import { DashboardRepository } from './repositories/DashboardRepository';
+import { AdminUserService } from './services/AdminUserService';
+import { DashboardService } from './services/DashboardService';
+import { ModerationService } from './services/ModerationService';
 import { OtpRepository } from './repositories/OtpRepository';
 import { RefreshTokenRepository } from './repositories/RefreshTokenRepository';
 import { UserRepository } from './repositories/UserRepository';
@@ -146,6 +150,24 @@ const chatReportService = new ChatReportService(
 
 const callService = new CallService(bookingRepository, sessionRepository);
 
+const dashboardService = new DashboardService(userRepository, new DashboardRepository());
+const adminUserService = new AdminUserService(
+  userRepository,
+  bookingRepository,
+  sessionRepository,
+  chatReportRepository,
+  bookingService,
+  refreshTokenRepository,
+  gateway
+);
+const moderationService = new ModerationService(
+  chatReportRepository,
+  messageRepository,
+  messageService,
+  userRepository,
+  notificationService
+);
+
 export const container = {
   userRepository,
   authService,
@@ -156,6 +178,9 @@ export const container = {
   paymentService,
   bookingService,
   callService,
+  dashboardService,
+  adminUserService,
+  moderationService,
   gateway,
   conversationService,
   messageService,

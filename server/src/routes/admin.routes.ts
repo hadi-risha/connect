@@ -4,6 +4,8 @@ import { authenticate } from '../middlewares/authenticate';
 import { authorize } from '../middlewares/authorize';
 import { validateBody, validateParams } from '../middlewares/validate';
 import { idParamSchema, rejectApplicationSchema } from '../validators/instructor.validator';
+import { AdminController } from '../controllers/AdminController';
+import { blockUserSchema, resolveReportSchema } from '../validators/admin.validator';
 import { AnnouncementController } from '../controllers/AnnouncementController';
 import {
   createAnnouncementSchema,
@@ -15,6 +17,12 @@ import { container } from '../container';
 const instructorController = new InstructorController(container.instructorService);
 
 const announcementController = new AnnouncementController(container.announcementService);
+
+const adminController = new AdminController(
+  container.dashboardService,
+  container.adminUserService,
+  container.moderationService
+);
 
 export const adminRouter = Router();
 
@@ -50,4 +58,33 @@ adminRouter.delete(
   '/announcements/:id',
   validateParams(idParamSchema),
   announcementController.remove
+);
+
+// dashboard
+adminRouter.get('/dashboard', adminController.dashboardData);
+
+// user management
+adminRouter.get('/users', adminController.listUsers);
+adminRouter.get('/users/:id', validateParams(idParamSchema), adminController.userDetail);
+adminRouter.get(
+  '/users/:id/block-preview',
+  validateParams(idParamSchema),
+  adminController.blockPreview
+);
+adminRouter.post(
+  '/users/:id/block',
+  validateParams(idParamSchema),
+  validateBody(blockUserSchema),
+  adminController.block
+);
+adminRouter.post('/users/:id/unblock', validateParams(idParamSchema), adminController.unblock);
+
+// reported chats
+adminRouter.get('/chat/reports', adminController.listReports);
+adminRouter.get('/chat/reports/:id', validateParams(idParamSchema), adminController.reportContext);
+adminRouter.post(
+  '/chat/reports/:id/resolve',
+  validateParams(idParamSchema),
+  validateBody(resolveReportSchema),
+  adminController.resolveReport
 );
