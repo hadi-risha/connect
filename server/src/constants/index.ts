@@ -17,3 +17,8 @@ export * from './refundTier.enum';
 export * from './bookingTab.enum';
 export * from './notificationAudience.enum';
 export * from './announcementLevel.enum';
+export * from './messageType.enum';
+export * from './groupRole.enum';
+export * from './reportReason.enum';
+export * from './reportStatus.enum';
+export * from './chatReactions';

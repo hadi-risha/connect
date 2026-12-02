@@ -17,6 +17,7 @@ const userSchema = new Schema<IUser>(
     instructorApproved: { type: Boolean, default: false },
     timezone: { type: String, default: 'UTC' },
     lastLoginAt: Date,
+    lastSeenAt: Date,
   },
   { timestamps: true }
 );

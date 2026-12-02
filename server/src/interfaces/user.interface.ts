@@ -15,6 +15,8 @@ export interface IUser {
   instructorApproved: boolean;
   timezone: string;
   lastLoginAt?: Date;
+  /** Updated when the last chat connection closes */
+  lastSeenAt?: Date;
   createdAt: Date;
   updatedAt: Date;
 }
