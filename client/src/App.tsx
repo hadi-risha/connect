@@ -20,6 +20,8 @@ import Sessions from '@/pages/public/Sessions';
 import SessionDetail from '@/pages/public/SessionDetail';
 import InstructorProfile from '@/pages/public/InstructorProfile';
 import StudentHome from '@/pages/student/StudentHome';
+import Book from '@/pages/student/Book';
+import Pay from '@/pages/student/Pay';
 import { NotFound, Unauthorized } from '@/pages/common/StatusPage';
 
 export default function App() {
@@ -58,6 +60,8 @@ export default function App() {
 
           <Route element={<RequireAuth roles={[Role.STUDENT]} />}>
             <Route path="/student/home" element={<StudentHome />} />
+            <Route path="/book/:sessionId" element={<Book />} />
+            <Route path="/pay/:bookingId" element={<Pay />} />
           </Route>
           <Route element={<RequireAuth roles={[Role.INSTRUCTOR]} />}>
             <Route path="/instructor/home" element={<Welcome />} />
