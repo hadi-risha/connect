@@ -291,6 +291,20 @@ export class BookingRepository extends BaseRepository<IBooking> implements IBook
     await this.model.updateOne({ _id: bookingId }, { $inc: { attendedSeconds: seconds } }).exec();
   }
 
+  findUpcomingForUser(userId: string): Promise<HydratedDocument<IBooking>[]> {
+    const now = new Date();
+    return this.model
+      .find({
+        $and: [
+          { $or: [{ studentId: userId }, { instructorId: userId }] },
+          { startAt: { $gt: now } },
+          activeNow(),
+        ],
+      })
+      .sort('startAt')
+      .exec();
+  }
+
   // ---- read models ----
 
   async listDetailed(params: ListBookingsParams): Promise<PaginatedResult<BookingRow>> {

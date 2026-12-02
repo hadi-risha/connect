@@ -14,6 +14,8 @@ const userSchema = new Schema<IUser>(
     bio: { type: String, maxlength: 300 },
     isVerified: { type: Boolean, default: false },
     isBlocked: { type: Boolean, default: false },
+    blockReason: { type: String, maxlength: 300 },
+    blockedAt: Date,
     instructorApproved: { type: Boolean, default: false },
     timezone: { type: String, default: 'UTC' },
     lastLoginAt: Date,

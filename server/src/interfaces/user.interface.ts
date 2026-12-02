@@ -11,6 +11,9 @@ export interface IUser {
   bio?: string;
   isVerified: boolean;
   isBlocked: boolean;
+  /** Set by an admin when the account is blocked */
+  blockReason?: string;
+  blockedAt?: Date;
   /** Set once an admin approves the instructor application. Lets the user switch roles freely. */
   instructorApproved: boolean;
   timezone: string;

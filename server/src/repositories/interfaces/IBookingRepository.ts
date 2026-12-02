@@ -82,6 +82,12 @@ export interface IBookingRepository extends IBaseRepository<IBooking> {
   /** Adds time spent in the video call to a booking. */
   addAttendance(bookingId: string, seconds: number): Promise<void>;
 
+  /**
+   * Everything that has not started yet for this person, on either side: paid bookings and
+   * unpaid seat holds. Sessions already in progress are left out.
+   */
+  findUpcomingForUser(userId: string): Promise<HydratedDocument<IBooking>[]>;
+
   // ---- read models ----
   listDetailed(params: ListBookingsParams): Promise<PaginatedResult<BookingRow>>;
   findDetailed(id: string): Promise<BookingRow | null>;

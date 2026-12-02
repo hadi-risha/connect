@@ -6,4 +6,5 @@ export enum NotificationType {
   INSTRUCTOR_APPLICATION = 'instructor_application',
   NEW_MESSAGE = 'new_message',
   SYSTEM_ANNOUNCEMENT = 'system_announcement',
+  REPORT_UPDATE = 'report_update',
 }
