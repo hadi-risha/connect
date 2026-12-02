@@ -14,6 +14,7 @@ import type {
   IBooking,
   StudentOverview,
 } from '../interfaces/booking.interface';
+import type { CategoryCount } from '../interfaces/session.interface';
 import type { PaginatedResult } from '../interfaces/pagination.interface';
 import { BookingModel } from '../models/Booking.model';
 import { BaseRepository } from './BaseRepository';
@@ -229,6 +230,34 @@ export class BookingRepository extends BaseRepository<IBooking> implements IBook
       })
       .exec();
     return res.modifiedCount;
+  }
+
+  findConfirmedStartingBetween(
+    from: Date,
+    to: Date,
+    limit: number
+  ): Promise<HydratedDocument<IBooking>[]> {
+    return this.model
+      .find({ status: BookingStatus.CONFIRMED, startAt: { $gt: from, $lte: to } })
+      .sort('startAt')
+      .limit(limit)
+      .exec();
+  }
+
+  async categoryCountsForStudent(studentId: string): Promise<CategoryCount[]> {
+    const rows = await this.model.aggregate<{ _id: CategoryCount['category']; count: number }>([
+      {
+        $match: {
+          studentId: new Types.ObjectId(studentId),
+          status: { $in: [BookingStatus.CONFIRMED, BookingStatus.COMPLETED] },
+        },
+      },
+      { $lookup: { from: 'sessions', localField: 'sessionId', foreignField: '_id', as: 's' } },
+      { $unwind: '$s' },
+      { $group: { _id: '$s.category', count: { $sum: 1 } } },
+      { $sort: { count: -1 } },
+    ]);
+    return rows.map((r) => ({ category: r._id, count: r.count }));
   }
 
   // ---- read models ----

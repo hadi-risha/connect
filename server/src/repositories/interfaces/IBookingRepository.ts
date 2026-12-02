@@ -6,6 +6,7 @@ import type {
   IBooking,
   StudentOverview,
 } from '../../interfaces/booking.interface';
+import type { CategoryCount } from '../../interfaces/session.interface';
 import type { PaginatedResult } from '../../interfaces/pagination.interface';
 import type { IBaseRepository } from './IBaseRepository';
 
@@ -57,6 +58,15 @@ export interface IBookingRepository extends IBaseRepository<IBooking> {
   findExpiredHolds(limit: number): Promise<HydratedDocument<IBooking>[]>;
   /** Marks confirmed bookings that have ended as completed and settles attendance. */
   completeFinished(): Promise<number>;
+
+  /** Confirmed bookings that start inside (from, to], for reminders. */
+  findConfirmedStartingBetween(
+    from: Date,
+    to: Date,
+    limit: number
+  ): Promise<HydratedDocument<IBooking>[]>;
+  /** How many sessions the student booked per category (paid bookings only). */
+  categoryCountsForStudent(studentId: string): Promise<CategoryCount[]>;
 
   // ---- read models ----
   listDetailed(params: ListBookingsParams): Promise<PaginatedResult<BookingRow>>;
