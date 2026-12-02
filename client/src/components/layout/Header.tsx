@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { Bell, LogOut, Menu, MessageCircle, X } from 'lucide-react';
+import { ArrowLeftRight, Bell, LogOut, Menu, MessageCircle, X } from 'lucide-react';
+import toast from 'react-hot-toast';
+import { post, errorInfo } from '@/lib/http';
+import { loadMe } from '@/store/authSlice';
 import { Logo } from '@/components/ui/Logo';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { LinkButton } from '@/components/ui/Button';
@@ -20,14 +23,27 @@ export function Header() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
+  const switchRole = async () => {
+    if (!user) return;
+    const to = user.role === 'student' ? 'instructor' : 'student';
+    try {
+      await post('/users/me/switch-role', { role: to });
+      await dispatch(loadMe());
+      setOpen(false);
+      navigate(`/${to}/home`);
+      toast.success(`You are now using Connect as ${to === 'student' ? 'a student' : 'an instructor'}`);
+    } catch (e) { toast.error(errorInfo(e).message); }
+  };
+
   const signOut = async () => {
     await dispatch(logout());
     setOpen(false);
     navigate('/');
   };
 
-  const links = user && user.role !== 'admin'
-    ? [...baseLinks, { to: `/${user.role}/bookings`, label: 'My bookings' }]
+  const links = !user ? baseLinks
+    : user.role === 'student' ? [...baseLinks, { to: '/student/bookings', label: 'My bookings' }, ...(user.instructorApproved ? [] : [{ to: '/student/apply', label: 'Teach' }])]
+    : user.role === 'instructor' ? [{ to: '/instructor/sessions', label: 'Sessions' }, { to: '/instructor/bookings', label: 'Bookings' }, { to: '/instructor/students', label: 'Students' }, { to: '/instructor/earnings', label: 'Earnings' }, { to: '/instructor/profile', label: 'Profile' }]
     : baseLinks;
 
   const linkClass = ({ isActive }: { isActive: boolean }) =>
@@ -52,6 +68,10 @@ export function Header() {
           <ThemeToggle />
           {user ? (
             <>
+              {user.instructorApproved && user.role !== 'admin' ? (
+                <button onClick={switchRole} aria-label={`Switch to ${user.role === 'student' ? 'instructor' : 'student'}`} title={`Switch to ${user.role === 'student' ? 'instructor' : 'student'}`}
+                  className="grid size-10 place-items-center rounded-full text-white/75 hover:bg-white/10 hover:text-white"><ArrowLeftRight className="size-5" /></button>
+              ) : null}
               {user.role !== 'admin' ? <Badge to="/chat" label="Chat" count={live.chat}><MessageCircle className="size-5" /></Badge> : null}
               <Badge to="/notifications" label="Notifications" count={live.notifications}><Bell className="size-5" /></Badge>
               <Link
@@ -111,6 +131,9 @@ export function Header() {
                 <LinkButton to={`/${user.role}/home`} onClick={() => setOpen(false)}>
                   Go to my home
                 </LinkButton>
+                {user.role !== 'admin' ? <Link to="/chat" onClick={() => setOpen(false)} className="grid h-11 place-items-center rounded-full border border-white/20 text-sm font-medium">Chat</Link> : null}
+                <Link to="/notifications" onClick={() => setOpen(false)} className="grid h-11 place-items-center rounded-full border border-white/20 text-sm font-medium">Notifications</Link>
+                {user.instructorApproved && user.role !== 'admin' ? <button onClick={switchRole} className="h-11 rounded-full border border-white/20 text-sm font-medium">Switch to {user.role === 'student' ? 'instructor' : 'student'}</button> : null}
                 <button onClick={signOut} className="h-11 rounded-full border border-white/20 text-sm font-medium">
                   Log out
                 </button>

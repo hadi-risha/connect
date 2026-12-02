@@ -27,6 +27,13 @@ import CallRoom from '@/pages/common/CallRoom';
 import Chat from '@/pages/common/Chat';
 import JoinGroup from '@/pages/common/JoinGroup';
 import Notifications from '@/pages/common/Notifications';
+import Apply from '@/pages/student/Apply';
+import InstructorHome from '@/pages/instructor/InstructorHome';
+import MySessions from '@/pages/instructor/MySessions';
+import SessionForm from '@/pages/instructor/SessionForm';
+import Students from '@/pages/instructor/Students';
+import Earnings from '@/pages/instructor/Earnings';
+import InstructorProfileEdit from '@/pages/instructor/Profile';
 import { LiveUpdates } from '@/components/layout/LiveUpdates';
 import { NotFound, Unauthorized } from '@/pages/common/StatusPage';
 
@@ -77,11 +84,19 @@ export default function App() {
           <Route element={<RequireAuth roles={[Role.STUDENT]} />}>
             <Route path="/student/home" element={<StudentHome />} />
             <Route path="/student/bookings" element={<Bookings />} />
+            <Route path="/student/apply" element={<Apply />} />
             <Route path="/book/:sessionId" element={<Book />} />
             <Route path="/pay/:bookingId" element={<Pay />} />
           </Route>
           <Route element={<RequireAuth roles={[Role.INSTRUCTOR]} />}>
-            <Route path="/instructor/home" element={<Welcome />} />
+            <Route path="/instructor/home" element={<InstructorHome />} />
+            <Route path="/instructor/sessions" element={<MySessions />} />
+            <Route path="/instructor/sessions/new" element={<SessionForm />} />
+            <Route path="/instructor/sessions/:id/edit" element={<SessionForm />} />
+            <Route path="/instructor/bookings" element={<Bookings asInstructor />} />
+            <Route path="/instructor/students" element={<Students />} />
+            <Route path="/instructor/earnings" element={<Earnings />} />
+            <Route path="/instructor/profile" element={<InstructorProfileEdit />} />
           </Route>
           <Route element={<RequireAuth roles={[Role.ADMIN]} />}>
             <Route path="/admin/home" element={<Welcome />} />
