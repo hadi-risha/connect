@@ -359,7 +359,8 @@ export class ConversationService implements IConversationService {
     const me = conv.members.find((m) => m.userId.toString() === userId);
     if (!me) return false;
     if (me.clearedAt && conv.lastMessageAt <= me.clearedAt) return false;
-    if (conv.type === ChatType.ONE_TO_ONE && !conv.lastMessage) return false;
+    // Mongoose gives nested fields an empty object, so look for a real value
+    if (conv.type === ChatType.ONE_TO_ONE && !conv.lastMessage?.createdAt) return false;
     return true;
   }
 

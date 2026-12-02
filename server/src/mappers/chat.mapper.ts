@@ -53,7 +53,8 @@ export function toConversationView(
     : undefined;
   const otherId = otherMember?.userId.toString();
   const blockedBy = conversation.blockedBy.map(String);
-  const last = conversation.lastMessage;
+  // an unset nested field comes back as an empty object, so check for a real value
+  const last = conversation.lastMessage?.createdAt ? conversation.lastMessage : undefined;
   const isAdmin = me?.role === GroupRole.ADMIN;
 
   return {
