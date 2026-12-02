@@ -15,6 +15,11 @@ import ForgotPassword from '@/pages/public/ForgotPassword';
 import ResetPassword from '@/pages/public/ResetPassword';
 import AuthCallback from '@/pages/public/AuthCallback';
 import Welcome from '@/pages/common/Welcome';
+import HowItWorks from '@/pages/public/HowItWorks';
+import Sessions from '@/pages/public/Sessions';
+import SessionDetail from '@/pages/public/SessionDetail';
+import InstructorProfile from '@/pages/public/InstructorProfile';
+import StudentHome from '@/pages/student/StudentHome';
 import { NotFound, Unauthorized } from '@/pages/common/StatusPage';
 
 export default function App() {
@@ -44,9 +49,15 @@ export default function App() {
         <Route element={<PublicLayout />}>
           <Route path="/" element={<Landing />} />
           <Route path="/unauthorized" element={<Unauthorized />} />
+          <Route path="/how-it-works" element={<HowItWorks />} />
+          <Route path="/sessions" element={<Sessions />} />
+          <Route path="/sessions/:id" element={<SessionDetail />} />
+          <Route element={<RequireAuth />}>
+            <Route path="/instructors/:id" element={<InstructorProfile />} />
+          </Route>
 
           <Route element={<RequireAuth roles={[Role.STUDENT]} />}>
-            <Route path="/student/home" element={<Welcome />} />
+            <Route path="/student/home" element={<StudentHome />} />
           </Route>
           <Route element={<RequireAuth roles={[Role.INSTRUCTOR]} />}>
             <Route path="/instructor/home" element={<Welcome />} />
