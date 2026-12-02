@@ -15,3 +15,5 @@ export * from './sessionSort.enum';
 export * from './slotConflict.enum';
 export * from './refundTier.enum';
 export * from './bookingTab.enum';
+export * from './notificationAudience.enum';
+export * from './announcementLevel.enum';
