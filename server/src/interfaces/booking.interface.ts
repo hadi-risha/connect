@@ -27,3 +27,56 @@ export interface IBooking {
   createdAt: Date;
   updatedAt: Date;
 }
+
+export interface BookingSessionSummary {
+  _id: string;
+  title: string;
+  category: string;
+  thumbnailUrl?: string;
+  durationMinutes: number;
+  maxParticipants: number;
+}
+
+export interface BookingPerson {
+  _id: string;
+  name: string;
+  avatarUrl?: string;
+  timezone?: string;
+  bio?: string;
+}
+
+/** A booking as the app shows it, with the session and people attached. */
+export interface BookingView extends Omit<
+  IBooking,
+  'sessionId' | 'instructorId' | 'studentId' | 'paymentIntentId'
+> {
+  _id: string;
+  session: BookingSessionSummary;
+  instructor: BookingPerson;
+  student: BookingPerson;
+  /** How many students are on this slot. Only a count, never who. Set for group sessions. */
+  participantCount?: number;
+  canCancel: boolean;
+  /** Present only while an unpaid booking can still be paid */
+  clientSecret?: string;
+}
+
+export interface EarningsSummary {
+  currency: string;
+  /** Money the instructor keeps from finished sessions and late-cancelled bookings */
+  earnedCents: number;
+  /** Paid, still to be taught */
+  upcomingCents: number;
+  refundedCents: number;
+  completedCount: number;
+  upcomingCount: number;
+}
+
+export interface StudentOverview {
+  student: BookingPerson;
+  bookings: number;
+  lastSessionAt: Date;
+}
+
+/** What the repository returns, before the service adds computed fields. */
+export type BookingRow = Omit<BookingView, 'canCancel' | 'participantCount' | 'clientSecret'>;
