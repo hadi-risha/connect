@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { LogOut, Menu, X } from 'lucide-react';
+import { Bell, LogOut, Menu, MessageCircle, X } from 'lucide-react';
 import { Logo } from '@/components/ui/Logo';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { LinkButton } from '@/components/ui/Button';
@@ -16,6 +16,7 @@ const baseLinks = [
 export function Header() {
   const [open, setOpen] = useState(false);
   const user = useAppSelector((s) => s.auth.user);
+  const live = useAppSelector((s) => s.live);
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
@@ -51,6 +52,8 @@ export function Header() {
           <ThemeToggle />
           {user ? (
             <>
+              {user.role !== 'admin' ? <Badge to="/chat" label="Chat" count={live.chat}><MessageCircle className="size-5" /></Badge> : null}
+              <Badge to="/notifications" label="Notifications" count={live.notifications}><Bell className="size-5" /></Badge>
               <Link
                 to={`/${user.role}/home`}
                 className="flex items-center gap-2 rounded-full bg-white/10 py-1.5 pl-1.5 pr-4 text-sm font-medium hover:bg-white/15"
@@ -130,5 +133,17 @@ export function Header() {
         </div>
       ) : null}
     </header>
+  );
+}
+
+function Badge({ to, label, count, children }: { to: string; label: string; count: number; children: React.ReactNode }) {
+  return (
+    <Link to={to} aria-label={count ? `${label}, ${count} unread` : label}
+      className="relative grid size-10 place-items-center rounded-full text-white/75 hover:bg-white/10 hover:text-white">
+      {children}
+      {count > 0 ? (
+        <span className="absolute right-0.5 top-0.5 grid min-w-4 place-items-center rounded-full bg-accent px-1 text-[10px] font-bold leading-4 text-accent-ink">{count > 9 ? '9+' : count}</span>
+      ) : null}
+    </Link>
   );
 }

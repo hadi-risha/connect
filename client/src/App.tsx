@@ -24,6 +24,10 @@ import Book from '@/pages/student/Book';
 import Pay from '@/pages/student/Pay';
 import Bookings from '@/pages/common/Bookings';
 import CallRoom from '@/pages/common/CallRoom';
+import Chat from '@/pages/common/Chat';
+import JoinGroup from '@/pages/common/JoinGroup';
+import Notifications from '@/pages/common/Notifications';
+import { LiveUpdates } from '@/components/layout/LiveUpdates';
 import { NotFound, Unauthorized } from '@/pages/common/StatusPage';
 
 export default function App() {
@@ -38,6 +42,7 @@ export default function App() {
         position="top-right"
         toastOptions={{ duration: 3500, style: { background: '#051e30', color: '#fff', borderRadius: '14px' } }}
       />
+      <LiveUpdates />
       <Routes>
         <Route element={<GuestOnly />}>
           <Route element={<AuthLayout />}>
@@ -61,6 +66,12 @@ export default function App() {
           <Route path="/sessions/:id" element={<SessionDetail />} />
           <Route element={<RequireAuth />}>
             <Route path="/instructors/:id" element={<InstructorProfile />} />
+            <Route path="/notifications" element={<Notifications />} />
+          </Route>
+          <Route element={<RequireAuth roles={[Role.STUDENT, Role.INSTRUCTOR]} />}>
+            <Route path="/chat" element={<Chat />} />
+            <Route path="/chat/join/:token" element={<JoinGroup />} />
+            <Route path="/chat/:id" element={<Chat />} />
           </Route>
 
           <Route element={<RequireAuth roles={[Role.STUDENT]} />}>
