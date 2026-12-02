@@ -10,4 +10,5 @@ export enum StatusCodes {
   UNPROCESSABLE = 422,
   TOO_MANY_REQUESTS = 429,
   INTERNAL_ERROR = 500,
+  BAD_GATEWAY = 502,
 }

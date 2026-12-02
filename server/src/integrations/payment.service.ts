@@ -6,6 +6,11 @@ export interface CreatedPayment {
   clientSecret: string;
 }
 
+export interface PaymentEvent {
+  type: 'succeeded' | 'failed';
+  paymentIntentId: string;
+}
+
 export interface IPaymentService {
   createPayment(input: {
     amountCents: number;
@@ -18,7 +23,8 @@ export interface IPaymentService {
   cancelPayment(paymentIntentId: string): Promise<void>;
   /** Returns the refund id. The idempotency key makes retries safe. */
   refund(paymentIntentId: string, amountCents: number, idempotencyKey: string): Promise<string>;
-  verifyWebhook(rawBody: Buffer, signature: string): Stripe.Event;
+  /** Checks the signature. Returns null for events we do not care about. */
+  verifyWebhook(rawBody: Buffer, signature: string): PaymentEvent | null;
 }
 
 export class StripePaymentService implements IPaymentService {
@@ -69,7 +75,19 @@ export class StripePaymentService implements IPaymentService {
     return refund.id;
   }
 
-  verifyWebhook(rawBody: Buffer, signature: string): Stripe.Event {
-    return this.stripe.webhooks.constructEvent(rawBody, signature, env.STRIPE_WEBHOOK_SECRET);
+  verifyWebhook(rawBody: Buffer, signature: string): PaymentEvent | null {
+    const event = this.stripe.webhooks.constructEvent(
+      rawBody,
+      signature,
+      env.STRIPE_WEBHOOK_SECRET
+    );
+    switch (event.type) {
+      case 'payment_intent.succeeded':
+        return { type: 'succeeded', paymentIntentId: event.data.object.id };
+      case 'payment_intent.payment_failed':
+        return { type: 'failed', paymentIntentId: event.data.object.id };
+      default:
+        return null;
+    }
   }
 }
