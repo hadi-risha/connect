@@ -7,3 +7,10 @@ export const validateBody =
     req.body = schema.parse(req.body);
     next();
   };
+
+/** Validates route params such as :id. */
+export const validateParams =
+  (schema: ZodType) => (req: Request, _res: Response, next: NextFunction) => {
+    schema.parse(req.params);
+    next();
+  };
