@@ -32,9 +32,9 @@ const envSchema = z.object({
   ADMIN_EMAIL: z.string().email(),
   ADMIN_PASS: z.string().min(8),
 
-  // only needed once video calls are added
-  METERED_APP_NAME: z.string().optional(),
-  METERED_API_KEY: z.string().optional(),
+  // Metered.ca TURN relay for video calls
+  TURN_USERNAME: z.string().min(1),
+  TURN_CREDENTIAL: z.string().min(1),
 });
 
 const parsed = envSchema.safeParse(process.env);
