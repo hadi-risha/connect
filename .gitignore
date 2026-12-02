@@ -1,0 +1,19 @@
+node_modules/
+dist/
+build/
+coverage/
+logs/
+*.log
+
+# env files - never commit real keys
+.env
+.env.*
+!.env.example
+
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# vercel / local tooling
+.vercel/
