@@ -6,6 +6,7 @@ import {
   AttendanceStatus,
   BookingStatus,
   CancellationBy,
+  NotificationType,
   PaymentStatus,
   Role,
   SessionStatus,
@@ -23,6 +24,8 @@ import type {
 import type { PaginatedResult } from '../interfaces/pagination.interface';
 import { slotKey, type IBookingRepository } from '../repositories/interfaces/IBookingRepository';
 import type { ILockRepository } from '../repositories/interfaces/ILockRepository';
+import type { INotificationService } from './interfaces/INotificationService';
+import * as text from '../utils/notificationText';
 import type { ISessionRepository } from '../repositories/interfaces/ISessionRepository';
 import type { IUserRepository } from '../repositories/interfaces/IUserRepository';
 import { calculateRefund, type RefundDecision } from '../utils/refundPolicy';
@@ -44,7 +47,8 @@ export class BookingService implements IBookingService {
     private readonly users: IUserRepository,
     private readonly slots: ISlotService,
     private readonly payments: IPaymentService,
-    private readonly locks: ILockRepository
+    private readonly locks: ILockRepository,
+    private readonly notifications: INotificationService
   ) {}
 
   // ---------------------------------------------------------------- create
@@ -240,6 +244,7 @@ export class BookingService implements IBookingService {
       });
     }
 
+    await this.notifyCancelled(bookingId, by, refund, reason);
     return { booking: await this.viewOrThrow(bookingId), refund };
   }
 
@@ -273,14 +278,19 @@ export class BookingService implements IBookingService {
             return;
           }
         }
-        await this.bookings.transition(booking.id, BookingStatus.PENDING_PAYMENT, {
-          $set: {
-            status: BookingStatus.CONFIRMED,
-            paymentStatus: PaymentStatus.SUCCEEDED,
-            paidAt: new Date(),
-          },
-          $unset: { holdExpiresAt: 1 },
-        });
+        const confirmed = await this.bookings.transition(
+          booking.id,
+          BookingStatus.PENDING_PAYMENT,
+          {
+            $set: {
+              status: BookingStatus.CONFIRMED,
+              paymentStatus: PaymentStatus.SUCCEEDED,
+              paidAt: new Date(),
+            },
+            $unset: { holdExpiresAt: 1 },
+          }
+        );
+        if (confirmed) await this.notifyConfirmed(booking.id);
         return;
       }
 
@@ -401,6 +411,7 @@ export class BookingService implements IBookingService {
         refundedCents: booking.amountCents,
         paymentStatus: PaymentStatus.REFUNDED,
       });
+      await this.notifyRefundOnly(booking.id);
     } catch (err) {
       // Needs a human: the student paid and nothing was refunded.
       logger.error(`LATE PAYMENT REFUND FAILED for booking ${booking.id}`, err);
@@ -431,6 +442,120 @@ export class BookingService implements IBookingService {
       return await work();
     } finally {
       await Promise.all(held.map((key) => this.locks.release(key)));
+    }
+  }
+
+  // ------------------------------------------------------- notifications
+  // These never throw: a notification problem must not undo a payment or a cancellation.
+
+  private async notifyConfirmed(bookingId: string): Promise<void> {
+    try {
+      const b = await this.rowOrThrow(bookingId);
+      const meta = { bookingId, sessionId: b.session._id, startAt: b.startAt.toISOString() };
+      const forStudent = text.bookingConfirmedForStudent(b.session.title);
+      const forInstructor = text.newBookingForInstructor(b.session.title, b.student.name);
+
+      await Promise.all([
+        this.notifications.notify({
+          userId: b.student._id,
+          type: NotificationType.BOOKING_CONFIRMED,
+          ...forStudent,
+          meta,
+          email: true,
+          dedupeKey: `confirmed:${bookingId}:student`,
+        }),
+        this.notifications.notify({
+          userId: b.instructor._id,
+          type: NotificationType.BOOKING_CONFIRMED,
+          ...forInstructor,
+          meta,
+          dedupeKey: `confirmed:${bookingId}:instructor`,
+        }),
+      ]);
+    } catch (err) {
+      logger.error(`Could not notify about booking ${bookingId}`, err);
+    }
+  }
+
+  private async notifyCancelled(
+    bookingId: string,
+    by: CancellationBy,
+    refund: RefundDecision,
+    reason?: string
+  ): Promise<void> {
+    try {
+      const b = await this.rowOrThrow(bookingId);
+      const meta = { bookingId, sessionId: b.session._id, startAt: b.startAt.toISOString() };
+      const type = NotificationType.BOOKING_CANCELLED;
+      const jobs: Promise<void>[] = [];
+
+      // The student always hears about it, with the refund result.
+      const forStudent = text.cancelledForStudent(
+        b.session.title,
+        by,
+        refund.refundCents,
+        b.currency,
+        reason
+      );
+      jobs.push(
+        this.notifications.notify({
+          userId: b.student._id,
+          type,
+          ...forStudent,
+          meta,
+          email: by !== CancellationBy.STUDENT,
+          dedupeKey: `cancelled:${bookingId}:student`,
+        })
+      );
+      if (refund.refundCents > 0) {
+        jobs.push(
+          this.notifications.notify({
+            userId: b.student._id,
+            type: NotificationType.REFUND_ISSUED,
+            ...text.refundIssued(b.session.title, refund.refundCents, b.currency),
+            meta,
+            dedupeKey: `refund:${bookingId}`,
+          })
+        );
+      }
+
+      // The instructor hears about it unless they were the one who cancelled.
+      if (by !== CancellationBy.INSTRUCTOR) {
+        jobs.push(
+          this.notifications.notify({
+            userId: b.instructor._id,
+            type,
+            ...text.cancelledForInstructor(
+              b.session.title,
+              b.student.name,
+              by,
+              refund.retainedCents,
+              b.currency
+            ),
+            meta,
+            dedupeKey: `cancelled:${bookingId}:instructor`,
+          })
+        );
+      }
+      await Promise.all(jobs);
+    } catch (err) {
+      logger.error(`Could not notify about cancelled booking ${bookingId}`, err);
+    }
+  }
+
+  private async notifyRefundOnly(bookingId: string): Promise<void> {
+    try {
+      const b = await this.rowOrThrow(bookingId);
+      await this.notifications.notify({
+        userId: b.student._id,
+        type: NotificationType.REFUND_ISSUED,
+        ...text.refundIssued(b.session.title, b.amountCents, b.currency),
+        meta: { bookingId, sessionId: b.session._id },
+        email: true,
+        dedupeKey: `refund:${bookingId}`,
+      });
+    } catch (err) {
+      logger.error(`Could not notify about refund for booking ${bookingId}`, err);
     }
   }
 

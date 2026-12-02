@@ -1,6 +1,8 @@
 import { Types, type HydratedDocument } from 'mongoose';
 import { ApiError } from '../common/errors/ApiError';
-import { InstructorApplicationStatus, Role } from '../constants';
+import { InstructorApplicationStatus, NotificationType, Role } from '../constants';
+import * as text from '../utils/notificationText';
+import type { INotificationService } from './interfaces/INotificationService';
 import type {
   ApplicationListItem,
   IInstructorApplication,
@@ -33,7 +35,8 @@ export class InstructorService implements IInstructorService {
   constructor(
     private readonly users: IUserRepository,
     private readonly applications: IInstructorApplicationRepository,
-    private readonly profiles: IInstructorProfileRepository
+    private readonly profiles: IInstructorProfileRepository,
+    private readonly notifications: INotificationService
   ) {}
 
   // ---- student side ----
@@ -114,6 +117,13 @@ export class InstructorService implements IInstructorService {
     application.reviewedAt = new Date();
     await application.save();
 
+    await this.notifications.notify({
+      userId: user.id,
+      type: NotificationType.INSTRUCTOR_APPLICATION,
+      ...text.applicationApproved(),
+      email: true,
+      dedupeKey: `application:${applicationId}`,
+    });
     return toPublicUser(user);
   }
 
@@ -125,6 +135,14 @@ export class InstructorService implements IInstructorService {
     application.reviewedBy = new Types.ObjectId(adminId);
     application.reviewedAt = new Date();
     await application.save();
+
+    await this.notifications.notify({
+      userId: application.userId.toString(),
+      type: NotificationType.INSTRUCTOR_APPLICATION,
+      ...text.applicationRejected(reason),
+      email: true,
+      dedupeKey: `application:${applicationId}`,
+    });
   }
 
   private async getPendingApplication(id: string) {

@@ -12,6 +12,10 @@ import { SlotService } from './services/SlotService';
 import { StripePaymentService } from './integrations/payment.service';
 import { BookingService } from './services/BookingService';
 import { LockRepository } from './repositories/LockRepository';
+import { AnnouncementRepository } from './repositories/AnnouncementRepository';
+import { NotificationRepository } from './repositories/NotificationRepository';
+import { SearchHistoryRepository } from './repositories/SearchHistoryRepository';
+import { NotificationService } from './services/NotificationService';
 import { OtpRepository } from './repositories/OtpRepository';
 import { RefreshTokenRepository } from './repositories/RefreshTokenRepository';
 import { UserRepository } from './repositories/UserRepository';
@@ -31,11 +35,20 @@ const instructorProfileRepository = new InstructorProfileRepository();
 const sessionRepository = new SessionRepository();
 const bookingRepository = new BookingRepository();
 const lockRepository = new LockRepository();
+const notificationRepository = new NotificationRepository();
+const announcementRepository = new AnnouncementRepository();
+const searchHistoryRepository = new SearchHistoryRepository();
 
 const emailService = new EmailService();
 const googleService = new GoogleOAuthService();
 const imageKitService = new ImageKitService();
 const paymentService = new StripePaymentService();
+
+const notificationService = new NotificationService(
+  notificationRepository,
+  userRepository,
+  emailService
+);
 
 const authService = new AuthService(
   userRepository,
@@ -54,7 +67,8 @@ const userService = new UserService(
 const instructorService = new InstructorService(
   userRepository,
   instructorApplicationRepository,
-  instructorProfileRepository
+  instructorProfileRepository,
+  notificationService
 );
 
 const slotService = new SlotService(bookingRepository);
@@ -66,7 +80,8 @@ const bookingService = new BookingService(
   userRepository,
   slotService,
   paymentService,
-  lockRepository
+  lockRepository,
+  notificationService
 );
 
 export const container = {
@@ -78,6 +93,10 @@ export const container = {
   slotService,
   paymentService,
   bookingService,
+  notificationService,
+  notificationRepository,
+  announcementRepository,
+  searchHistoryRepository,
   bookingRepository,
   sessionRepository,
   googleService,
