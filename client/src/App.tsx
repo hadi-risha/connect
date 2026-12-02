@@ -40,6 +40,7 @@ import AdminUsers from '@/pages/admin/Users';
 import AdminReports from '@/pages/admin/Reports';
 import AdminAnnouncements from '@/pages/admin/Announcements';
 import AdminAiRatings from '@/pages/admin/AiRatings';
+import Assistant from '@/pages/common/Assistant';
 import { LiveUpdates } from '@/components/layout/LiveUpdates';
 import { NotFound, Unauthorized } from '@/pages/common/StatusPage';
 
@@ -85,6 +86,8 @@ export default function App() {
             <Route path="/chat" element={<Chat />} />
             <Route path="/chat/join/:token" element={<JoinGroup />} />
             <Route path="/chat/:id" element={<Chat />} />
+            <Route path="/assistant" element={<Assistant />} />
+            <Route path="/assistant/:id" element={<Assistant />} />
           </Route>
 
           <Route element={<RequireAuth roles={[Role.STUDENT]} />}>
