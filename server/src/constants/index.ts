@@ -22,3 +22,4 @@ export * from './groupRole.enum';
 export * from './reportReason.enum';
 export * from './reportStatus.enum';
 export * from './chatReactions';
+export * from './aiMessageRole.enum';

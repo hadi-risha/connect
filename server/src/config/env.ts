@@ -28,6 +28,7 @@ const envSchema = z.object({
   STRIPE_WEBHOOK_SECRET: z.string().startsWith('whsec_'),
 
   GEMINI_API_KEY: z.string().min(1),
+  GEMINI_MODEL: z.string().default('gemini-2.5-flash-lite'),
 
   ADMIN_EMAIL: z.string().email(),
   ADMIN_PASS: z.string().min(8),
