@@ -10,3 +10,4 @@ export * from './cancellationBy.enum';
 export * from './applicationStatus.enum';
 export * from './notificationType.enum';
 export * from './chatType.enum';
+export * from './otpPurpose.enum';
