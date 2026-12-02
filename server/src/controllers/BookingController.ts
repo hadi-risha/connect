@@ -1,4 +1,5 @@
 import type { Request, Response } from 'express';
+import { env } from '../config/env';
 import type { IBookingService } from '../services/interfaces/IBookingService';
 import { listBookingsQuerySchema, listStudentsQuerySchema } from '../validators/booking.validator';
 
@@ -12,6 +13,11 @@ export class BookingController {
       message: 'Seat held. Complete the payment to confirm your booking',
       data: result,
     });
+  };
+
+  /** The publishable key is meant for browsers, so the client asks for it instead of keeping its own copy. */
+  paymentConfig = (_req: Request, res: Response) => {
+    res.json({ success: true, data: { publishableKey: env.STRIPE_PUBLISHABLE_KEY } });
   };
 
   mine = async (req: Request, res: Response) => {

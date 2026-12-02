@@ -20,6 +20,7 @@ bookingRouter.post(
   validateBody(createBookingSchema),
   controller.create
 );
+bookingRouter.get('/payment-config', authorize(Role.STUDENT), controller.paymentConfig);
 bookingRouter.get('/mine', authorize(Role.STUDENT), controller.mine);
 
 // instructor (declared before /:id)
