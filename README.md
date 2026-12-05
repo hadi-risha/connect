@@ -3,6 +3,11 @@
 An e-learning platform where students book live sessions with instructors, one to one or in small groups.
 Built with the MERN stack and TypeScript.
 
+**Live demo:** https://connect-elearning.vercel.app
+(API: https://connect-zwd1.onrender.com). Payments run in Stripe test mode, so use the test card `4242 4242 4242 4242`
+with any future date and any CVC. The server is on a free plan and sleeps when idle, so the first request after a
+quiet spell can take up to a minute.
+
 Students browse sessions, pick a time slot and pay by card. Instructors set their weekly hours and teach in a
 built-in video room. Everyone can chat, and an AI assistant answers questions about using the platform.
 
@@ -19,7 +24,7 @@ built-in video room. Everyone can chat, and an AI assistant answers questions ab
 | Notifications | In-app and email, session reminders, admin announcements shown as a banner |
 | Admin | Dashboard, users and the block flow (cancels and refunds upcoming bookings), instructor applications, chat reports, announcements, AI ratings |
 | Assistant | Gemini-powered support bot that only answers questions about Connect, with answer ratings |
-| Everywhere | Light and dark mode, responsive layout, empty states and first-time tips on every page |
+| Everywhere | Light and dark mode, responsive layout, empty states and first-time tips on every page, privacy policy and terms pages |
 
 ## Rules the platform follows
 
@@ -103,10 +108,10 @@ Put the `whsec_...` secret it prints into `STRIPE_WEBHOOK_SECRET`. Test card: `4
 ## Deploying
 
 1. **Database:** a MongoDB Atlas cluster. Allow the server's outbound IPs, or all addresses on the free tier.
-2. **Server on Render:** a Web Service from the `server` folder. Build `npm install && npm run build`, start `npm start`. Add every variable above. Set `CLIENT_URL` to the Vercel address.
+2. **Server on Render:** a Web Service from the `server` folder. Build `npm install --include=dev && npm run build`, start `npm start`. Add every variable above, but do not add `PORT` (Render sets it; an empty value makes the server pick a random port). Set `CLIENT_URL` to the Vercel address with no trailing slash.
 3. **Client on Vercel:** import the `client` folder. Set `VITE_API_URL` to `<render address>/api` and `VITE_SOCKET_URL` to `<render address>`. `vercel.json` already sends every path to the app.
 4. **Stripe:** add a webhook endpoint `<render address>/api/webhooks/stripe` for the payment events, and copy its signing secret into `STRIPE_WEBHOOK_SECRET`.
-5. **Google:** add the Render callback address to the OAuth client's authorised redirect URIs.
+5. **Google:** add the Render callback address to the OAuth client's authorised redirect URIs. Under Branding, set the home page to the Vercel address, the privacy policy to `/privacy` and the terms to `/terms`, and add the Vercel domain to the authorised domains. Publish the app on the Audience page so anyone can sign in with Google (while it is in testing only listed test users can).
 6. **Cookies:** in production the refresh cookie is `SameSite=None; Secure`, which needs both sites on HTTPS.
 
 Rooms and online presence are kept in memory, so run the server as a single instance.
