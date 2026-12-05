@@ -20,3 +20,6 @@ Thumbs.db
 
 # graphify graph stays local
 graphify-out/
+
+# local assistant notes
+CLAUDE.md
