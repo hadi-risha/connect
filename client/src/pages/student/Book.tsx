@@ -71,11 +71,11 @@ export default function Book() {
 export function Steps({ current }: { current: 1 | 2 | 3 }) {
   const items = ['Review', 'Payment', 'Confirmed'];
   return (
-    <ol className="flex items-center gap-3 text-sm" aria-label="Booking steps">
+    <ol className="flex items-center gap-2 text-sm sm:gap-3" aria-label="Booking steps">
       {items.map((label, i) => (
-        <li key={label} className="flex items-center gap-3" aria-current={current === i + 1 ? 'step' : undefined}>
+        <li key={label} className="flex items-center gap-2 sm:gap-3" aria-current={current === i + 1 ? 'step' : undefined}>
           <span className={`grid size-7 place-items-center rounded-full text-xs font-bold ${current >= i + 1 ? 'bg-accent text-accent-ink' : 'bg-surface-2 text-muted'}`}>{i + 1}</span>
-          <span className={current === i + 1 ? 'font-semibold text-ink' : 'text-muted'}>{label}</span>
+          <span className={`${current === i + 1 ? 'font-semibold text-ink' : 'hidden text-muted sm:inline'}`}>{label}</span>
           {i < items.length - 1 ? <span className="h-px w-6 bg-line sm:w-10" aria-hidden /> : null}
         </li>
       ))}
