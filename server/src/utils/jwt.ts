@@ -6,12 +6,13 @@ import type { AccessTokenPayload } from '../interfaces/auth.interface';
 
 export const signAccessToken = (payload: AccessTokenPayload): string =>
   jwt.sign(payload, env.JWT_ACCESS_SECRET, {
+    algorithm: 'HS256',
     expiresIn: env.JWT_ACCESS_EXPIRES as SignOptions['expiresIn'],
   });
 
 export const verifyAccessToken = (token: string): AccessTokenPayload => {
   try {
-    const decoded = jwt.verify(token, env.JWT_ACCESS_SECRET);
+    const decoded = jwt.verify(token, env.JWT_ACCESS_SECRET, { algorithms: ['HS256'] });
     if (typeof decoded === 'string' || !decoded.sub || !decoded.role) {
       throw new Error('bad payload');
     }

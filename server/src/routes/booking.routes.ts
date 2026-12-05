@@ -3,6 +3,7 @@ import { Role } from '../constants';
 import { BookingController } from '../controllers/BookingController';
 import { container } from '../container';
 import { authenticate } from '../middlewares/authenticate';
+import { perUserLimit } from '../middlewares/userRateLimit';
 import { authorize } from '../middlewares/authorize';
 import { validateBody, validateParams } from '../middlewares/validate';
 import { cancelBookingSchema, createBookingSchema } from '../validators/booking.validator';
@@ -17,6 +18,7 @@ bookingRouter.use(authenticate);
 bookingRouter.post(
   '/',
   authorize(Role.STUDENT),
+  perUserLimit(20, 15),
   validateBody(createBookingSchema),
   controller.create
 );

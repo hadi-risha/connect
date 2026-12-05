@@ -23,3 +23,6 @@ graphify-out/
 
 # local assistant notes
 CLAUDE.md
+
+# local dev seed scripts (hold test passwords)
+server/scripts/

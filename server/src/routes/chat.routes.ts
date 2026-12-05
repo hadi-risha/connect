@@ -3,6 +3,7 @@ import { Role } from '../constants';
 import { ChatController } from '../controllers/ChatController';
 import { container } from '../container';
 import { authenticate } from '../middlewares/authenticate';
+import { perUserLimit } from '../middlewares/userRateLimit';
 import { authorize } from '../middlewares/authorize';
 import { validateBody, validateParams } from '../middlewares/validate';
 import {
@@ -73,4 +74,4 @@ chatRouter.delete('/conversations/:id/invite', withId, controller.disableInvite)
 chatRouter.get('/invites/:token', validateParams(tokenParamSchema), controller.previewInvite);
 chatRouter.post('/invites/:token/join', validateParams(tokenParamSchema), controller.joinInvite);
 
-chatRouter.post('/reports', validateBody(reportSchema), controller.report);
+chatRouter.post('/reports', perUserLimit(10, 60), validateBody(reportSchema), controller.report);

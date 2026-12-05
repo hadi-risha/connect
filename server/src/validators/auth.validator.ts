@@ -20,7 +20,7 @@ export const signupSchema = z.object({
 
 export const verifyOtpSchema = z.object({ email, code });
 export const emailOnlySchema = z.object({ email });
-export const loginSchema = z.object({ email, password: z.string().min(1, 'Enter your password') });
+export const loginSchema = z.object({ email, password: z.string().min(1, 'Enter your password').max(72, 'Password is too long') });
 export const resetPasswordSchema = z.object({ email, code, newPassword: password });
 
 export type SignupDto = z.infer<typeof signupSchema>;
