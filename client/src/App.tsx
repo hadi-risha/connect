@@ -16,6 +16,8 @@ import ForgotPassword from '@/pages/public/ForgotPassword';
 import ResetPassword from '@/pages/public/ResetPassword';
 import AuthCallback from '@/pages/public/AuthCallback';
 const HowItWorks = lazy(() => import('@/pages/public/HowItWorks'));
+const Privacy = lazy(() => import('@/pages/public/Privacy'));
+const Terms = lazy(() => import('@/pages/public/Terms'));
 const Sessions = lazy(() => import('@/pages/public/Sessions'));
 const SessionDetail = lazy(() => import('@/pages/public/SessionDetail'));
 const InstructorProfile = lazy(() => import('@/pages/public/InstructorProfile'));
@@ -79,6 +81,8 @@ export default function App() {
           <Route path="/" element={<Landing />} />
           <Route path="/unauthorized" element={<Unauthorized />} />
           <Route path="/how-it-works" element={<HowItWorks />} />
+          <Route path="/privacy" element={<Privacy />} />
+          <Route path="/terms" element={<Terms />} />
           <Route path="/sessions" element={<Sessions />} />
           <Route path="/sessions/:id" element={<SessionDetail />} />
           <Route element={<RequireAuth />}>

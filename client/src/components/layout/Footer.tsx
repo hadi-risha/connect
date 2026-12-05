@@ -28,7 +28,11 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-white/10 py-5 text-center text-xs">
-        © {new Date().getFullYear()} Connect. All rights reserved.
+        <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 px-4">
+          <span>© {new Date().getFullYear()} Connect. All rights reserved.</span>
+          <Link className="hover:text-white" to="/privacy">Privacy policy</Link>
+          <Link className="hover:text-white" to="/terms">Terms of service</Link>
+        </div>
       </div>
     </footer>
   );
